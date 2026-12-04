@@ -78,6 +78,15 @@
   .chip.r-epico{border-color:rgba(255,194,61,.85);box-shadow:inset 0 0 12px rgba(255,194,61,.3),0 0 10px rgba(255,194,61,.25)}
   .chip b{position:absolute;right:-6px;bottom:-6px;font-family:var(--orb);font-size:9px;font-weight:900;color:#1a0f00;background:var(--gold);
     border-radius:6px;padding:1px 4px;line-height:1.3;box-shadow:0 0 6px rgba(255,194,61,.6)}
+  .spBtn{position:absolute;right:18px;bottom:18px;width:74px;height:74px;border-radius:50%;border:none;pointer-events:auto;touch-action:none;
+    --p:0;background:conic-gradient(var(--gold) calc(var(--p) * 1%),rgba(255,255,255,.1) 0);display:flex;align-items:center;justify-content:center;transition:transform .08s}
+  .spBtn::before{content:'';position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle,rgba(40,20,0,.9),rgba(8,4,20,.92))}
+  .spBtn span{position:relative;font-size:30px;color:rgba(255,220,150,.45)}
+  .spBtn small{position:absolute;bottom:-4px;right:-2px;font-family:var(--orb);font-size:10px;font-weight:900;color:#1a0f00;background:var(--gold);border-radius:6px;padding:1px 5px}
+  .spBtn.ready{box-shadow:0 0 24px var(--gold);animation:pulse .5s infinite alternate}
+  .spBtn.ready span{color:#fff;text-shadow:0 0 12px var(--gold)}
+  .spBtn.active{--p:100;background:conic-gradient(#fff calc(var(--p) * 1%),rgba(255,255,255,.1) 0);box-shadow:0 0 30px #fff}
+  .spBtn:active{transform:scale(.9)}
   #hint{position:absolute;top:62%;left:50%;transform:translateX(-50%);font-family:var(--orb);font-size:16px;letter-spacing:3px;
     color:#fff;text-shadow:0 0 10px var(--cyan);text-align:center;animation:pulse 1.2s infinite alternate}
   #hint.off{display:none}
@@ -203,6 +212,8 @@
     border:3px solid var(--c2);box-shadow:0 0 18px var(--c1),inset 0 0 10px var(--c1)}
   .thumb{width:100%;max-width:200px;height:96px;object-fit:contain;filter:drop-shadow(0 0 8px var(--c1))}
   .item.locked .thumb{filter:grayscale(.35) brightness(.85) drop-shadow(0 0 6px rgba(255,255,255,.2))}
+  .spDesc{font-size:13px;line-height:1.2;color:#ffe2b0;background:rgba(255,194,61,.08);border:1px solid rgba(255,194,61,.3);border-radius:8px;padding:4px 6px}
+  .spDesc b{color:var(--gold);font-family:var(--orb);font-size:11px;letter-spacing:1px;display:block}
   .pIcon{font-size:32px;line-height:1.2;color:var(--gem);text-shadow:0 0 14px var(--gem)}
   .iname{font-family:var(--orb);font-weight:700;font-size:16px;letter-spacing:1px}
   .idesc{font-size:14px;color:#c3cde4;line-height:1.25;flex:1}
@@ -222,7 +233,8 @@
     #hudLeft{min-width:0;padding:6px 12px 8px}
     #combo{top:108px}
     #route{top:auto;bottom:16px;width:86vw}
-    #buffs{bottom:66px}
+    #buffs{bottom:66px;max-width:60vw}
+    .spBtn{bottom:70px;width:80px;height:80px}
     .chip{width:30px;height:30px;font-size:15px}
     .card{width:42vw;min-height:210px;padding:16px 10px}
     .card .icon{font-size:36px;margin:8px 0 4px}
@@ -269,6 +281,7 @@
     <div id="shields"></div>
   </div>
   <div id="buffs"></div>
+  <button id="btnSpecial" class="spBtn" title="Especial (E / Shift / botão direito)"><span id="spIcon">ϟ</span><small>E</small></button>
   <div id="hint">ESPAÇO / CLIQUE PARA SUBIR<br><small style="font-size:11px;letter-spacing:2px;opacity:.8">O DISPARO É AUTOMÁTICO</small></div>
 </div>
 <div id="banner"></div>
@@ -780,6 +793,8 @@ const Sfx = {
         if (this.throttle('gem', 35)) return;
         const f = 1300 + Math.min(Sfx.gemChain, 14) * 70; this.tone('sine', f, f * 1.5, 0.08, 0.07); break;
       }
+      case 'ready': [660, 880, 1320].forEach((f, i) => this.tone('triangle', f, f, 0.12, 0.09, i * 0.06)); break;
+      case 'special': this.tone('sawtooth', 120, 900, 0.5, 0.14); this.noise(0.5, 0.25, 5000, 300); this.tone('square', 440, 1760, 0.3, 0.06, 0.1); break;
       case 'shield': this.tone('sine', 1200, 200, 0.4, 0.22); this.noise(0.25, 0.2, 6000, 800); break;
       case 'shieldUp': this.tone('triangle', 500, 1500, 0.25, 0.15); break;
       case 'eshot': if (this.throttle('eshot', 60)) return; this.tone('sawtooth', 500, 180, 0.12, 0.045); break;
@@ -842,15 +857,20 @@ const Music = {
    NAVES (desbloqueáveis) E OFICINA (melhorias permanentes)
    ===================================================================== */
 const SHIPS = [
-  { id: 'pulsar', name: 'Pulsar', desc: 'Equilibrada e fiável. Ideal para começar.', cost: 0, color: 0x00e5ff, accent: 0xff2bd6, mod: s => {} },
+  { id: 'pulsar', name: 'Pulsar', desc: 'Equilibrada e fiável. Ideal para começar.', cost: 0, color: 0x00e5ff, accent: 0xff2bd6, mod: s => {},
+    sp: { id: 'overdrive', name: 'Sobrecarga', icon: 'ϟ', desc: '4 s de tiro muito rápido e perfurante.' } },
   { id: 'bastiao', name: 'Bastião', desc: 'Começa com +2 escudos. Um pouco maior e dispara 15% mais devagar.', cost: 150, color: 0x39ff88, accent: 0xffc23d,
-    mod: s => { s.shield += 2; s.fireRate *= 0.85; s.size *= 1.1; } },
+    mod: s => { s.shield += 2; s.fireRate *= 0.85; s.size *= 1.1; },
+    sp: { id: 'shockwave', name: 'Onda de Choque', icon: '⛨', desc: 'Onda que destrói balas e fere tudo à volta. +1 escudo.' } },
   { id: 'vespa', name: 'Vespa', desc: 'Pequena e frenética: +35% cadência, −25% dano por tiro.', cost: 250, color: 0xffc23d, accent: 0xff2bd6,
-    mod: s => { s.size *= 0.8; s.fireRate *= 1.35; s.damage *= 0.75; } },
+    mod: s => { s.size *= 0.8; s.fireRate *= 1.35; s.damage *= 0.75; },
+    sp: { id: 'swarm', name: 'Enxame', icon: '⇶', desc: 'Lança uma rajada de 16 mísseis teleguiados.' } },
   { id: 'cometa', name: 'Cometa', desc: 'Começa com 2 projéteis. Gravidade 10% mais forte.', cost: 400, color: 0xff6a3d, accent: 0x00e5ff,
-    mod: s => { s.projectiles += 1; s.gravity *= 1.1; s.flap *= 1.05; } },
+    mod: s => { s.projectiles += 1; s.gravity *= 1.1; s.flap *= 1.05; },
+    sp: { id: 'beam', name: 'Raio Cometa', icon: '☄', desc: 'Raio contínuo que atravessa tudo durante 2,5 s.' } },
   { id: 'fenix', name: 'Fénix', desc: 'Renasce uma vez por partida, com escudo e invulnerabilidade.', cost: 700, color: 0xff2b5a, accent: 0xffc23d,
-    mod: s => { s.revive += 1; } }
+    mod: s => { s.revive += 1; },
+    sp: { id: 'firewings', name: 'Asas de Fogo', icon: '♨', desc: '3 s intocável: atravessa pilares e queima o que tocar.' } }
 ];
 const PERKS = [
   { id: 'armor', name: 'Blindagem', desc: 'Começa cada partida com +1 escudo.', icon: '⬢', costs: [120, 320] },
@@ -1090,7 +1110,7 @@ function applyShipLook() {
   trailColor.copy(c); trailAccent.copy(a);
 }
 
-const player = { y: 0, vy: 0, invuln: 0, safe: 0, fireTimer: 0, visScale: 1, boost: 0, recoil: 0 };
+const player = { y: 0, vy: 0, invuln: 0, safe: 0, fireTimer: 0, visScale: 1, boost: 0, recoil: 0, charge: 0, sp: null, spT: 0, spTick: 0 };
 // Pontos do modelo em coordenadas do mundo (aproximação com a inclinação)
 function shipPoint(lx) {
   const sc = player.visScale * SHIP_SCALE, a = shipRoot.rotation.z;
@@ -1331,9 +1351,89 @@ function spawnBullet(x, y, a, dmg, mat) {
   mesh.scale.set(2.6, 1, 1).multiplyScalar(stats.bulletScale);
   mesh.position.set(x, y, 0);
   mesh.rotation.z = a;
-  bullets.push({ mesh, x, y, vx: Math.cos(a) * stats.bulletSpeed, vy: Math.sin(a) * stats.bulletSpeed, pierce: stats.pierce, hit: new Set(), life: 2.2, dmg });
+  bullets.push({ mesh, x, y, vx: Math.cos(a) * stats.bulletSpeed, vy: Math.sin(a) * stats.bulletSpeed, pierce: stats.pierce + (player.sp === 'overdrive' ? 2 : 0), hit: new Set(), life: 2.2, dmg });
   return bullets[bullets.length - 1];
 }
+/* ---------- Habilidade especial da nave ---------- */
+const beamGroup = new THREE.Group();
+const beamMat = new THREE.MeshBasicMaterial({ color: 0xff8a3d, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false });
+const beamOuter = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), beamMat);
+const beamCore = new THREE.Mesh(new THREE.BoxGeometry(1, 0.32, 0.4), new THREE.MeshBasicMaterial({ color: 0xfff4e0 }));
+beamGroup.add(beamOuter, beamCore);
+beamGroup.visible = false;
+scene.add(beamGroup);
+function chargeSpecial(n) {
+  if (player.spT > 0 || state !== 'playing') return;
+  const before = player.charge;
+  player.charge = Math.min(100, player.charge + n);
+  if (before < 100 && player.charge >= 100) {
+    floatText(PLAYER_X, player.y + 1.8, 'ESPECIAL PRONTO!', 'gold', 1.1);
+    Sfx.play('ready');
+  }
+}
+function activateSpecial() {
+  if (state !== 'playing' || player.charge < 100 || player.spT > 0) return;
+  const sp = shipById(save.ship).sp;
+  player.charge = 0; player.sp = sp.id; player.spTick = 0;
+  if (run) run.specials = (run.specials || 0) + 1;
+  Sfx.play('special');
+  showBanner(sp.icon + ' ' + sp.name.toUpperCase());
+  shockRing(PLAYER_X, player.y, trailColor.getHex(), 4, 0.5);
+  freeze(0.06);
+  if (sp.id === 'overdrive') player.spT = 4;
+  else if (sp.id === 'shockwave') {
+    player.spT = 0.6;
+    const dmg = Math.max(5, stats.damage * 9);
+    areaDamage(PLAYER_X, player.y, 9, dmg);
+    shockRing(PLAYER_X, player.y, 0x66ffcc, 10, 0.7); shockRing(PLAYER_X, player.y, 0xffffff, 7, 0.5);
+    stats.shield = Math.min(5, stats.shield + 1);
+    player.invuln = Math.max(player.invuln, 0.5);
+    screenFlash('blue', 0.7); addShake(0.7);
+  } else if (sp.id === 'swarm') player.spT = 0.8;
+  else if (sp.id === 'beam') { player.spT = 2.5; beamGroup.visible = true; addShake(0.3); }
+  else if (sp.id === 'firewings') { player.spT = 3; player.safe = Math.max(player.safe, 3.1); screenFlash('gold', 0.5); }
+  updateHUD();
+}
+function endSpecial() { player.spT = 0; player.sp = null; beamGroup.visible = false; }
+function updateSpecial(dt) {
+  chargeSpecial(dt * 1.2);
+  if (player.spT <= 0) return;
+  player.spT -= dt;
+  player.spTick -= dt;
+  const sp = player.sp;
+  if (sp === 'swarm' && player.spTick <= 0) {
+    player.spTick = 0.05;
+    const mz = shipPoint(noseX());
+    const b = spawnBullet(mz.x, mz.y, rand(-1.1, 1.1), Math.max(1.5, stats.damage * 2.2), bulletMatMissile);
+    b.homing = 3; b.pierce = 0; b.mesh.scale.set(3.4, 1.3, 1.3);
+    Sfx.play('shoot');
+  } else if (sp === 'beam') {
+    const mz = shipPoint(noseX()), x1 = viewRight + 3;
+    beamGroup.position.set((mz.x + x1) / 2, mz.y, 0);
+    const fl = 0.8 + Math.sin(time * 60) * 0.12 + Math.random() * 0.1;
+    beamOuter.scale.set(x1 - mz.x, fl, fl); beamCore.scale.set(x1 - mz.x, 1, 1);
+    if (Math.random() < 0.6) { _c1.set(0xffb060); emit(rand(mz.x, x1), mz.y + rand(-0.4, 0.4), 0, rand(-2, 2), rand(-3, 3), 0, _c1, 0.4, 0.3, 0, 2); }
+    if (player.spTick <= 0) {
+      player.spTick = 0.1;
+      const y = mz.y, dmg = Math.max(0.8, stats.damage * 1.5);
+      for (const o of obstacles) {
+        if (o.x < PLAYER_X) continue;
+        for (const b of o.blocks) if (!b.dead && Math.abs(o.gy + b.ly - y) < b.hh + 0.45) damageBlock(o, b, dmg);
+        for (const e of o.enemies) if (!e.dead && Math.abs(o.gy + e.ly - y) < 0.85) damageEnemy(o, e, dmg);
+      }
+      for (const m of minions) if (!m.dead && m.x > PLAYER_X && Math.abs(m.y - y) < 0.8) damageMinion(m, dmg);
+      if (boss && boss.state === 'fight' && boss.x > PLAYER_X && bossHitTest(boss.x, y, 0.45)) damageBoss(dmg, boss.x - 1, y);
+      for (let i = eBullets.length - 1; i >= 0; i--) { const eb = eBullets[i]; if (eb.x > PLAYER_X && Math.abs(eb.y - y) < 0.6 + eb.r) { sparks(eb.x, eb.y, eb.col, 4); removeEBullet(i); } }
+      Sfx.play('hit');
+    }
+  } else if (sp === 'firewings') {
+    _c1.set(Math.random() < 0.5 ? 0xff7a1a : 0xffd040);
+    for (let k = 0; k < 3; k++) { const a = Math.random() * 6.283; emit(PLAYER_X + Math.cos(a) * 1.3, player.y + Math.sin(a) * 0.8, 0, -4 + rand(-1, 1), rand(-1, 2), 0, _c1, 0.55, 0.35, -3, 2); }
+    if (player.spTick <= 0) { player.spTick = 0.15; areaDamage(PLAYER_X, player.y, 2.1, Math.max(1.5, stats.damage * 2.5)); }
+  }
+  if (player.spT <= 0) endSpecial();
+}
+
 function fire() {
   const n = stats.projectiles;
   const step = n > 1 ? Math.min(0.11, 0.36 / (n - 1)) : 0;
@@ -1474,6 +1574,7 @@ const ui = {
   buffs: $('buffs'), hint: $('hint'), banner: $('banner'), flash: $('damageFlash'), floats: $('floats'), gemVal: $('gemVal'), gemHud: $('gemHud'),
   combo: $('combo'), comboN: $('comboN'), comboM: $('comboM'), comboBar: $('comboBar'),
   bossBar: $('bossBar'), bossFill: $('bossFill'), bossGhost: $('bossGhost'),
+  spBtn: $('btnSpecial'), spIcon: $('spIcon'),
   menu: $('menu'), hangar: $('hangar'), upgrade: $('upgradeMenu'), pause: $('pauseMenu'), over: $('gameOver'), cards: $('cards')
 };
 let lastShown = {};
@@ -1514,6 +1615,16 @@ function updateHUD(force = false) {
     const toUp = UPGRADE_EVERY - (prog % UPGRADE_EVERY), bossNext = prog >= BOSS_EVERY - UPGRADE_EVERY;
     ui.rNext.textContent = bossNext ? '☠ BOSS EM ' + (BOSS_EVERY - prog) : '▲ UPGRADE EM ' + toUp;
     ui.rNext.classList.toggle('boss', bossNext);
+  }
+  const spk = Math.floor(player.charge) + '|' + (player.spT > 0 ? Math.ceil(player.spT * 10) : 0);
+  if (force || lastShown.sp !== spk) {
+    lastShown.sp = spk;
+    const sh = shipById(save.ship);
+    ui.spIcon.textContent = sh.sp.icon;
+    const act = player.spT > 0;
+    ui.spBtn.classList.toggle('active', act);
+    ui.spBtn.classList.toggle('ready', !act && player.charge >= 100);
+    ui.spBtn.style.setProperty('--p', act ? 100 : Math.floor(player.charge));
   }
   if (run && (force || lastShown.gems !== run.gems)) { ui.gemVal.textContent = run.gems; if (gemBump) bump(ui.gemHud); gemBump = false; lastShown.gems = run.gems; }
   if (run) {
@@ -1618,6 +1729,7 @@ function startGame() {
   phase = 'run'; phaseTimer = 0; bossCount = 0; nextBossAt = BOSS_EVERY;
   spawnIndex = 0; lastGapY = 0; gameTime = 0; shake = 0; hitStop = 0; timeRamp = 0; slowMo = 0; flaps = 0; hintTimer = 4;
   player.y = 0; player.vy = 7; player.invuln = 0; player.safe = 0; player.fireTimer = 0.25; player.visScale = stats.size;
+  player.charge = 35; endSpecial();
   playerGroup.visible = true;
   applyShipLook();
   spawnObstacle(22);
@@ -1723,6 +1835,7 @@ function die() {
   explode(PLAYER_X, player.y, trailColor.getHex(), 2.4, 0xff2bd6);
   explode(PLAYER_X, player.y, 0xff2bd6, 1.2);
   playerGroup.visible = false;
+  endSpecial();
   for (const d of supportDrones) d.visible = false;
   screenFlash('red', 1);
   addShake(1);
@@ -2111,6 +2224,7 @@ function damageMinion(m, dmg) {
     freeze(0.03);
     explode(m.x, m.y, m.mat.emissive.getHex(), 0.8);
     onKill(3, m.x, m.y, 'pink');
+    chargeSpecial(7);
     kills.enemies++;
     if (Math.random() < 0.5) spawnGems(m.x, m.y, 1);
     Sfx.play('enemy');
@@ -2147,6 +2261,7 @@ function damageBoss(dmg, x, y) {
   if (!boss || boss.state !== 'fight') { sparks(x, y, 0xffffff, 3); return; }
   boss.hp -= dmg;
   boss.flash = 1;
+  chargeSpecial(0.3);
   dmgNum(boss, x, y, dmg);
   sparks(x, y, boss.type.color, 3);
   Sfx.play('bosshit');
@@ -2286,7 +2401,8 @@ function updatePlayer(dt) {
   if (player.safe > 0) player.safe -= dt;
 
   player.fireTimer -= dt;
-  if (player.fireTimer <= 0) { fire(); player.fireTimer += 1 / stats.fireRate; if (player.fireTimer < 0) player.fireTimer = 0; }
+  if (player.fireTimer <= 0) { fire(); player.fireTimer += 1 / (stats.fireRate * (player.sp === 'overdrive' ? 2.6 : 1)); if (player.fireTimer < 0) player.fireTimer = 0; }
+  updateSpecial(dt);
 
   const sc = player.visScale;
   _c1.copy(trailColor).offsetHSL(Math.sin(time * 3) * 0.04, 0, 0.05);
@@ -2324,6 +2440,7 @@ function damageBlock(o, b, dmg) {
     const wy = o.gy + b.ly;
     explode(o.x, wy, 0xff3322, 0.9, 0xffaa55);
     kills.blocks++;
+    chargeSpecial(5);
     onKill(2, o.x, wy, 'red');
     if (Math.random() < 0.45) spawnGems(o.x, wy, 1);
     Sfx.play('block');
@@ -2342,6 +2459,7 @@ function damageEnemy(o, e, dmg) {
     if (e.mine) {
       explode(o.x, wy, 0xff6a2a, 1.3, 0xffc070);
       onKill(3, o.x, wy, 'red');
+      chargeSpecial(6);
       if (Math.random() < 0.5) spawnGems(o.x, wy, 1);
       Sfx.play('block');
       areaDamage(o.x, wy, 2.4, Math.max(2, stats.damage * 3), e);
@@ -2349,6 +2467,7 @@ function damageEnemy(o, e, dmg) {
     }
     explode(o.x, wy, e.color, 1.5, 0xffffff);
     kills.enemies++;
+    chargeSpecial(14);
     onKill(5, o.x, wy, 'pink');
     spawnGems(o.x, wy, e.shooter ? 4 : 3);
     Sfx.play('enemy');
@@ -2678,6 +2797,7 @@ function updatePlayerVisual(dt) {
   player.boost = Math.max(0, player.boost - dt * 4);
   player.recoil = Math.max(0, player.recoil - dt * 14);
   if (playerModel) playerModel.group.position.x = -player.recoil * 0.09;
+  pMats.hull.emissiveIntensity = player.sp ? 3 + Math.sin(time * 30) : 1;
   bankRoot.rotation.x = BANK + Math.sin(time * 1.7) * 0.07 - player.boost * 0.12;
   if (playerModel) animateModel(playerModel, time * (1 + player.boost), 0.7 + player.boost * 1.3);
   shieldBubble.visible = stats.shield > 0 || player.invuln > 0;
@@ -2802,7 +2922,7 @@ function renderHangar() {
       const el = document.createElement('div');
       el.className = 'item' + (sel ? ' sel' : '') + (owned ? '' : ' locked');
       const th = shipThumb(sh.id);
-      el.innerHTML = (th ? `<img class="thumb" src="${th}" alt="" style="--c1:${hexCss(sh.color)}">` : `<div class="swatch" style="--c1:${hexCss(sh.color)};--c2:${hexCss(sh.accent)}"></div>`) + `<div class="iname">${sh.name}</div><div class="idesc">${sh.desc}</div>`;
+      el.innerHTML = (th ? `<img class="thumb" src="${th}" alt="" style="--c1:${hexCss(sh.color)}">` : `<div class="swatch" style="--c1:${hexCss(sh.color)};--c2:${hexCss(sh.accent)}"></div>`) + `<div class="iname">${sh.name}</div><div class="idesc">${sh.desc}</div><div class="spDesc"><b>${sh.sp.icon} ${sh.sp.name}</b> ${sh.sp.desc}</div>`;
       if (sel) el.appendChild(mkBtn('✔ SELECIONADA', 'selBtn', true));
       else if (owned) el.appendChild(mkBtn('SELECIONAR', 'selBtn', false, () => { save.ship = sh.id; persist(); goMenuLook(); renderHangar(); Sfx.play('pick'); }));
       else {
@@ -2850,7 +2970,8 @@ function primaryAction() {
   else if (state === 'menu' && !hangarOpen) startGame();
   else if (state === 'dead' && performance.now() - deadAt > 700) startGame();
 }
-renderer.domElement.addEventListener('pointerdown', e => { e.preventDefault(); primaryAction(); });
+renderer.domElement.addEventListener('pointerdown', e => { e.preventDefault(); if (e.button === 2) { activateSpecial(); return; } primaryAction(); });
+renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
 
 window.addEventListener('keydown', e => {
   const k = e.code;
@@ -2868,6 +2989,7 @@ window.addEventListener('keydown', e => {
     else if (state === 'playing' || state === 'paused') togglePause();
   }
   else if (k === 'KeyH') { if ((state === 'menu' && !hangarOpen) || state === 'dead') openHangar(); }
+  else if (k === 'KeyE' || k === 'KeyX' || k === 'ShiftLeft' || k === 'ShiftRight') activateSpecial();
   else if (k === 'KeyM') toggleSound();
   else if (k === 'KeyN') toggleMusic();
   else if (state === 'upgrade' && k === 'KeyQ') rerollCards();
@@ -2902,6 +3024,7 @@ bindBtn('btnRetry', startGame);
 bindBtn('btnRestart', startGame);
 bindBtn('btnPauseRestart', startGame);
 bindBtn('btnPause', togglePause);
+bindBtn('btnSpecial', activateSpecial);
 bindBtn('btnResume', togglePause);
 bindBtn('btnMute', toggleSound);
 bindBtn('btnMusic', toggleMusic);
