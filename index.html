@@ -22,21 +22,41 @@
 
   /* ---------- HUD ---------- */
   #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
-  #hudLeft{position:absolute;top:14px;left:20px}
-  #score{font-family:var(--orb);font-weight:900;font-size:54px;line-height:1;color:#fff;
+  .hcard{background:linear-gradient(135deg,rgba(8,22,52,.62),rgba(24,6,44,.42));border:1px solid rgba(0,240,255,.28);border-radius:14px;
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:0 0 22px rgba(0,240,255,.08),inset 0 0 18px rgba(0,240,255,.05)}
+  #hudLeft{position:absolute;top:14px;left:16px;padding:8px 16px 10px;min-width:150px}
+  .hlabel{font-family:var(--orb);font-size:9px;letter-spacing:4px;color:rgba(180,230,255,.55)}
+  #score{font-family:var(--orb);font-weight:900;font-size:44px;line-height:1.05;color:#fff;
     text-shadow:0 0 10px var(--cyan),0 0 26px var(--cyan)}
   .bump{animation:bump .25s ease-out}
-  @keyframes bump{0%{transform:scale(1.25)}100%{transform:scale(1)}}
-  #best{font-family:var(--orb);font-size:13px;letter-spacing:2px;color:var(--gold);margin-top:6px;text-shadow:0 0 8px rgba(255,194,61,.7)}
-  #wave{font-family:var(--orb);font-size:13px;letter-spacing:3px;color:var(--pink);margin-top:4px;text-shadow:0 0 8px var(--pink)}
-  #gemHud{font-family:var(--orb);font-size:18px;font-weight:700;color:#efe0ff;margin-top:8px;text-shadow:0 0 10px var(--gem);display:inline-block}
-  #gemHud i{font-style:normal;color:var(--gem)}
-  #combo{position:absolute;top:150px;left:20px;font-family:var(--orb);font-weight:900;color:#fff;opacity:0;transition:opacity .2s}
-  #combo.on{opacity:1}
+  @keyframes bump{0%{transform:scale(1.2)}100%{transform:scale(1)}}
+  .hsub{display:flex;gap:14px;align-items:center;font-family:var(--orb);font-size:13px;font-weight:700;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.08)}
+  #best{color:var(--gold);text-shadow:0 0 8px rgba(255,194,61,.6)}
+  #gemHud{color:#efe0ff;text-shadow:0 0 10px var(--gem);display:inline-block}
+  #gemHud i,#best i{font-style:normal}
+  #gemHud i{color:var(--gem)}
+  #combo{position:absolute;top:128px;left:16px;padding:6px 14px 8px;font-family:var(--orb);font-weight:900;color:#fff;opacity:0;transform:translateX(-12px);
+    transition:opacity .2s,transform .2s;border-color:rgba(255,43,214,.4)}
+  #combo.on{opacity:1;transform:none}
+  #combo .row{display:flex;align-items:baseline;gap:10px}
   #combo .cn{font-size:26px;text-shadow:0 0 12px var(--pink)}
-  #combo .cm{font-size:14px;color:var(--gold);letter-spacing:2px;text-shadow:0 0 8px var(--gold)}
-  #combo .cbar{width:120px;height:4px;background:rgba(255,255,255,.15);border-radius:2px;margin-top:4px;overflow:hidden}
-  #combo .cbar div{height:100%;background:var(--pink);box-shadow:0 0 8px var(--pink)}
+  #combo .cn small{font-size:10px;letter-spacing:3px;margin-left:5px;color:#fbd}
+  #combo .cm{font-size:18px;color:var(--gold);text-shadow:0 0 8px var(--gold)}
+  #combo .cbar{width:130px;height:4px;background:rgba(255,255,255,.12);border-radius:2px;margin-top:5px;overflow:hidden}
+  #combo .cbar div{height:100%;background:linear-gradient(90deg,var(--pink),var(--gold));box-shadow:0 0 8px var(--pink)}
+  #route{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:min(460px,40vw);padding:7px 14px 9px}
+  .rTop{display:flex;justify-content:space-between;font-family:var(--orb);font-size:10px;letter-spacing:3px;margin-bottom:6px}
+  #wave{color:#fff;text-shadow:0 0 8px var(--cyan)}
+  #rNext{color:rgba(200,240,255,.7)}
+  #rNext.boss{color:#ff6b7d;text-shadow:0 0 8px var(--red);animation:pulse .6s infinite alternate}
+  .rTrack{display:flex;align-items:center;gap:3px}
+  .rTrack i{flex:1;height:7px;border-radius:2px;background:rgba(255,255,255,.1);transition:background .25s,box-shadow .25s}
+  .rTrack i.on{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+  .rTrack i.now{background:rgba(0,240,255,.35);animation:pulse .5s infinite alternate}
+  .rTrack b{font-size:12px;line-height:1;width:18px;text-align:center;color:rgba(255,255,255,.35);font-weight:400}
+  .rTrack b.on{color:var(--gold);text-shadow:0 0 8px var(--gold)}
+  .rTrack b.sk{color:rgba(255,80,100,.6);font-size:14px}
+  .rTrack b.sk.on{color:#ff4b62;text-shadow:0 0 10px var(--red)}
   #hudRight{position:absolute;top:14px;right:16px;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
   .btns{display:flex;gap:8px;pointer-events:auto}
   .iconBtn{width:44px;height:44px;border-radius:10px;border:1px solid rgba(0,240,255,.5);background:rgba(5,10,30,.6);
@@ -50,17 +70,13 @@
     filter:drop-shadow(0 0 6px var(--cyan));animation:shpop .3s ease-out}
   .sh.rev{background:var(--gold)}
   @keyframes shpop{0%{transform:scale(0)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
-  #progressWrap{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);text-align:center}
-  .plabel{font-family:var(--orb);font-size:10px;letter-spacing:3px;color:rgba(200,240,255,.7);margin-bottom:6px}
-  #pips{display:flex;gap:8px;justify-content:center}
-  #pips i{width:30px;height:8px;border-radius:4px;background:rgba(255,255,255,.12);border:1px solid rgba(0,240,255,.35);transition:.25s}
-  #pips i.on{background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
-  #pips i.boss{border-color:rgba(255,59,59,.7)}
-  #pips i.boss.on{background:var(--red);box-shadow:0 0 12px var(--red)}
-  #buffs{position:absolute;bottom:16px;left:16px;display:flex;flex-wrap:wrap;gap:6px;max-width:34vw}
-  .chip{font-size:14px;font-weight:700;padding:3px 8px;border-radius:8px;background:rgba(10,5,30,.7);border:1px solid rgba(160,107,255,.6);
-    color:#e6dcff;display:inline-flex;gap:5px;align-items:center}
-  .chip b{font-family:var(--orb);font-size:10px;color:var(--gold)}
+  #buffs{position:absolute;bottom:16px;left:16px;display:flex;flex-wrap:wrap;gap:9px;max-width:40vw}
+  .chip{position:relative;width:36px;height:36px;font-size:18px;border-radius:10px;background:rgba(10,5,30,.72);border:1px solid rgba(0,240,255,.45);
+    color:#e6f6ff;display:inline-flex;align-items:center;justify-content:center;box-shadow:inset 0 0 10px rgba(0,240,255,.12)}
+  .chip.r-raro{border-color:rgba(80,150,255,.8);box-shadow:inset 0 0 10px rgba(80,150,255,.25)}
+  .chip.r-epico{border-color:rgba(255,194,61,.85);box-shadow:inset 0 0 12px rgba(255,194,61,.3),0 0 10px rgba(255,194,61,.25)}
+  .chip b{position:absolute;right:-6px;bottom:-6px;font-family:var(--orb);font-size:9px;font-weight:900;color:#1a0f00;background:var(--gold);
+    border-radius:6px;padding:1px 4px;line-height:1.3;box-shadow:0 0 6px rgba(255,194,61,.6)}
   #hint{position:absolute;top:62%;left:50%;transform:translateX(-50%);font-family:var(--orb);font-size:16px;letter-spacing:3px;
     color:#fff;text-shadow:0 0 10px var(--cyan);text-align:center;animation:pulse 1.2s infinite alternate}
   #hint.off{display:none}
@@ -180,6 +196,8 @@
   .item.locked{opacity:.92}
   .swatch{width:52px;height:52px;border-radius:50%;margin:4px 0;background:radial-gradient(circle,#fff 0 14%,var(--c1) 34%,rgba(0,0,0,0) 64%);
     border:3px solid var(--c2);box-shadow:0 0 18px var(--c1),inset 0 0 10px var(--c1)}
+  .thumb{width:100%;max-width:200px;height:96px;object-fit:contain;filter:drop-shadow(0 0 8px var(--c1))}
+  .item.locked .thumb{filter:grayscale(.35) brightness(.85) drop-shadow(0 0 6px rgba(255,255,255,.2))}
   .pIcon{font-size:32px;line-height:1.2;color:var(--gem);text-shadow:0 0 14px var(--gem)}
   .iname{font-family:var(--orb);font-weight:700;font-size:16px;letter-spacing:1px}
   .idesc{font-size:14px;color:#c3cde4;line-height:1.25;flex:1}
@@ -195,8 +213,12 @@
   #err{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:20px;z-index:50;background:#05010d}
 
   @media (max-width:700px){
-    #score{font-size:38px}
-    #combo{top:130px}
+    #score{font-size:32px}
+    #hudLeft{min-width:0;padding:6px 12px 8px}
+    #combo{top:108px}
+    #route{top:auto;bottom:16px;width:86vw}
+    #buffs{bottom:66px}
+    .chip{width:30px;height:30px;font-size:15px}
     .card{width:42vw;min-height:210px;padding:16px 10px}
     .card .icon{font-size:36px;margin:8px 0 4px}
     .card .name{font-size:13px;min-height:34px}
@@ -217,13 +239,16 @@
 <div id="vignette"></div>
 
 <div id="hud" class="hidden">
-  <div id="hudLeft">
+  <div id="hudLeft" class="hcard">
+    <div class="hlabel">PONTOS</div>
     <div id="score">0</div>
-    <div id="best">RECORDE <span id="bestVal">0</span></div>
-    <div id="wave">ONDA 1</div>
-    <div id="gemHud"><i>◆</i> <span id="gemVal">0</span></div>
+    <div class="hsub"><span id="best"><i>★</i> <span id="bestVal">0</span></span><span id="gemHud"><i>◆</i> <span id="gemVal">0</span></span></div>
   </div>
-  <div id="combo"><div class="cn">COMBO <span id="comboN">0</span></div><div class="cm">×<span id="comboM">1</span> PONTOS</div><div class="cbar"><div id="comboBar"></div></div></div>
+  <div id="combo" class="hcard"><div class="row"><div class="cn"><span id="comboN">0</span><small>COMBO</small></div><div class="cm">×<span id="comboM">1</span></div></div><div class="cbar"><div id="comboBar"></div></div></div>
+  <div id="route" class="hcard">
+    <div class="rTop"><span id="wave">SETOR 1</span><span id="rNext"></span></div>
+    <div class="rTrack" id="rTrack"></div>
+  </div>
   <div id="bossBar" class="hidden">
     <div id="bossName">BOSS</div>
     <div id="bossTitle"></div>
@@ -237,10 +262,6 @@
       <button id="btnRestart" class="iconBtn" title="Reinício rápido (R)">↻</button>
     </div>
     <div id="shields"></div>
-  </div>
-  <div id="progressWrap">
-    <div class="plabel" id="pLabel">PRÓXIMO UPGRADE</div>
-    <div id="pips"><i></i><i></i><i></i><i></i><i></i></div>
   </div>
   <div id="buffs"></div>
   <div id="hint">ESPAÇO / CLIQUE PARA SUBIR<br><small style="font-size:11px;letter-spacing:2px;opacity:.8">O DISPARO É AUTOMÁTICO</small></div>
@@ -835,6 +856,163 @@ const PERKS = [
 ];
 const shipById = id => SHIPS.find(s => s.id === id) || SHIPS[0];
 
+/* ---------- Modelos de naves (perfis extrudidos low-poly + contornos neon) ---------- */
+function shapeOf(pts) { const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]); s.closePath(); return s; }
+// Perfil lateral (x = frente, y = cima), extrudido em profundidade (z)
+function exSide(pts, depth) { const g = new THREE.ExtrudeGeometry(shapeOf(pts), { depth, bevelEnabled: false }); g.translate(0, 0, -depth / 2); return g; }
+// Planta (x = frente, y = lado) para asas; espessura em y. side=-1 espelha para o outro lado
+function exPlan(pts, thick, side = 1) {
+  const g = new THREE.ExtrudeGeometry(shapeOf(pts.map(([x, y]) => [x, y * side])), { depth: thick, bevelEnabled: false });
+  g.translate(0, 0, -thick / 2); g.rotateX(Math.PI / 2); return g;
+}
+const tube = (r0, r1, len, seg = 10) => new THREE.CylinderGeometry(r1, r0, len, seg).rotateZ(-Math.PI / 2); // eixo x, r1 à frente
+const ENG = {
+  nac: new THREE.CylinderGeometry(1, 0.8, 1, 12).rotateZ(Math.PI / 2),
+  disc: new THREE.CircleGeometry(0.82, 14).rotateY(-Math.PI / 2),
+  flame: new THREE.ConeGeometry(0.75, 1, 10, 1, true).translate(0, 0.5, 0).rotateZ(Math.PI / 2)
+};
+// Cada parte: [geometria, material, posição?, rotação?, opções?]; opções: {edges, spin, flap}
+function P(g, m, p, r, o = {}) { return { g, m, p, r, ...o, e: o.edges ? new THREE.EdgesGeometry(g, 25) : null }; }
+function wings(pts, thick, m, p, o = {}) { return [P(exPlan(pts, thick, 1), m, p, null, { ...o, flap: o.flap ? 1 : 0 }), P(exPlan(pts, thick, -1), m, p, null, { ...o, flap: o.flap ? -1 : 0 })]; }
+const SHIP_DESIGNS = {
+  pulsar: () => ({ nose: 1.15, engines: [[-0.9, 0.02, 0, 0.17, 0.32], [-0.78, -0.06, 0.55, 0.09, 0.26], [-0.78, -0.06, -0.55, 0.09, 0.26]], parts: [
+    P(exSide([[1.15, 0], [0.5, 0.19], [-0.2, 0.25], [-0.85, 0.2], [-0.95, -0.05], [-0.6, -0.19], [0.4, -0.13]], 0.42), 'hull', null, null, { edges: 1 }),
+    P(exSide([[0.95, 0.03], [0.3, 0.13], [-0.7, 0.13], [-0.7, 0.07], [0.3, 0.07]], 0.46), 'glow'),
+    P(exSide([[0.6, 0.15], [0.3, 0.34], [-0.12, 0.33], [-0.25, 0.2]], 0.22), 'canopy'),
+    ...wings([[0.35, 0.18], [-0.65, 1.05], [-0.92, 1.05], [-0.8, 0.18]], 0.07, 'hull', [0, -0.06, 0], { edges: 1 }),
+    ...wings([[-0.62, 0.98], [-0.95, 0.98], [-0.95, 1.1], [-0.62, 1.1]], 0.09, 'trim', [0, -0.06, 0]),
+    P(exSide([[-0.45, 0.2], [-0.85, 0.62], [-1.0, 0.62], [-0.92, 0.2]], 0.06), 'trim', null, null, { edges: 1 })
+  ] }),
+  bastiao: () => ({ nose: 1.05, engines: [[-1.02, 0.12, 0.2, 0.16, 0.34], [-1.02, 0.12, -0.2, 0.16, 0.34]], parts: [
+    P(exSide([[1.0, 0.05], [0.8, 0.28], [-0.3, 0.34], [-0.95, 0.32], [-1.0, -0.22], [0.7, -0.26]], 0.64), 'hull', null, null, { edges: 1 }),
+    P(exSide([[0.6, 0.27], [0.36, 0.45], [0.0, 0.45], [-0.12, 0.3]], 0.32), 'canopy'),
+    P(exSide([[0.55, -0.24], [-0.75, -0.24], [-0.85, -0.38], [0.38, -0.38]], 0.52), 'trim', null, null, { edges: 1 }),
+    P(exSide([[0.85, 0.1], [0.75, 0.2], [-0.8, 0.24], [-0.8, 0.16]], 0.68), 'glow'),
+    ...wings([[0.3, 0.3], [-0.1, 0.82], [-0.7, 0.82], [-0.72, 0.3]], 0.13, 'hull', [0, -0.05, 0], { edges: 1 }),
+    P(tube(0.09, 0.07, 1.1, 8), 'hull', [0.25, -0.05, 0.86]), P(tube(0.09, 0.07, 1.1, 8), 'hull', [0.25, -0.05, -0.86]),
+    P(tube(0.075, 0.075, 0.12, 8), 'glow', [0.85, -0.05, 0.86]), P(tube(0.075, 0.075, 0.12, 8), 'glow', [0.85, -0.05, -0.86])
+  ] }),
+  vespa: () => ({ nose: 1.2, engines: [[-0.98, 0.03, 0, 0.12, 0.3], [-0.55, -0.02, 0.32, 0.07, 0.2], [-0.55, -0.02, -0.32, 0.07, 0.2]], parts: [
+    P(exSide([[1.2, 0], [0.6, 0.14], [-0.4, 0.18], [-0.9, 0.1], [-1.0, -0.02], [-0.4, -0.14], [0.6, -0.1]], 0.32), 'hull', null, null, { edges: 1 }),
+    P(exSide([[0.6, 0.12], [0.36, 0.27], [0.0, 0.25], [-0.1, 0.15]], 0.18), 'canopy'),
+    P(exSide([[0.12, 0.2], [-0.02, 0.2], [-0.08, -0.16], [0.06, -0.16]], 0.36), 'trim'),
+    P(exSide([[-0.2, 0.19], [-0.34, 0.19], [-0.4, -0.15], [-0.26, -0.15]], 0.36), 'trim'),
+    ...wings([[-0.55, 0.14], [0.28, 0.95], [0.12, 1.02], [-0.85, 0.16]], 0.06, 'hull', [0, 0.02, 0], { edges: 1 }),
+    ...wings([[0.28, 0.95], [0.12, 1.02], [0.02, 0.9], [0.18, 0.84]], 0.08, 'glow', [0, 0.02, 0]),
+    P(exSide([[-0.6, -0.1], [-1.28, -0.45], [-0.95, -0.06]], 0.1), 'glow')
+  ] }),
+  cometa: () => ({ nose: 1.05, engines: [[-1.0, 0, 0.56, 0.12, 0.26], [-1.0, 0, -0.56, 0.12, 0.26], [-0.45, 0, 0, 0.11, 0.2]], parts: [
+    P(exSide([[1.0, 0.02], [0.55, 0.22], [-0.1, 0.24], [-0.45, 0.12], [-0.42, -0.14], [0.6, -0.14]], 0.38), 'hull', null, null, { edges: 1 }),
+    P(exSide([[0.62, 0.17], [0.36, 0.34], [0.05, 0.32], [-0.06, 0.2]], 0.2), 'canopy'),
+    P(tube(0.11, 0.08, 1.55, 10), 'hull', [-0.2, 0, 0.56], null, { edges: 1 }), P(tube(0.11, 0.08, 1.55, 10), 'hull', [-0.2, 0, -0.56], null, { edges: 1 }),
+    P(new THREE.ConeGeometry(0.08, 0.3, 10).rotateZ(-Math.PI / 2), 'glow', [0.72, 0, 0.56]), P(new THREE.ConeGeometry(0.08, 0.3, 10).rotateZ(-Math.PI / 2), 'glow', [0.72, 0, -0.56]),
+    ...wings([[0.22, 0], [-0.12, 0.78], [-0.42, 0.78], [-0.36, 0]], 0.06, 'trim', [0, -0.02, 0], { edges: 1 }),
+    P(new THREE.BoxGeometry(0.26, 0.05, 1.3), 'trim', [-0.95, 0.3, 0]),
+    P(exSide([[-0.66, 0], [-0.95, 0.38], [-1.1, 0.38], [-1.0, 0]], 0.05), 'hull', [0, 0, 0.56], null, { edges: 1 }),
+    P(exSide([[-0.66, 0], [-0.95, 0.38], [-1.1, 0.38], [-1.0, 0]], 0.05), 'hull', [0, 0, -0.56], null, { edges: 1 })
+  ] }),
+  fenix: () => ({ nose: 1.08, engines: [[-0.74, 0, 0, 0.12, 0.22]], parts: [
+    P(exSide([[1.08, 0.04], [0.62, 0.2], [-0.2, 0.2], [-0.72, 0.08], [-0.76, -0.08], [-0.2, -0.16], [0.6, -0.1]], 0.34), 'hull', null, null, { edges: 1 }),
+    P(exSide([[0.72, 0.15], [0.45, 0.3], [0.2, 0.42], [0.1, 0.2]], 0.16), 'glow'),
+    P(exSide([[0.55, 0.12], [0.3, 0.24], [0.05, 0.22]], 0.24), 'canopy'),
+    P(exSide([[-0.6, 0.05], [-1.35, 0.38], [-1.12, 0.05], [-1.38, -0.22], [-0.64, -0.07]], 0.07), 'trim', null, null, { edges: 1 }),
+    ...wings([[0.22, 0.05], [0.0, 0.6], [-0.3, 1.15], [-0.45, 0.95], [-0.56, 1.02], [-0.6, 0.72], [-0.72, 0.66], [-0.5, 0.05]], 0.05, 'trim', [0, 0.06, 0], { edges: 1, flap: 1 }),
+    ...wings([[0.1, 0.12], [-0.05, 0.55], [-0.35, 0.55], [-0.3, 0.12]], 0.07, 'glow', [0, 0.06, 0], { flap: 1 })
+  ] })
+};
+// Inimigos (constroem-se virados para +x e depois rodam para -x)
+const ENEMY_DESIGNS = {
+  fighter: () => ({ nose: 0.95, engines: [[-0.78, 0, 0, 0.14, 0.28]], parts: [
+    P(exSide([[0.95, -0.02], [0.3, 0.2], [-0.5, 0.22], [-0.8, 0.06], [-0.72, -0.16], [0.3, -0.16]], 0.4), 'hull', null, null, { edges: 1 }),
+    P(exSide([[0.62, 0.06], [0.36, 0.22], [0.05, 0.22], [0.12, 0.08]], 0.3), 'eye'),
+    ...wings([[0.1, 0.12], [-0.62, 0.92], [-0.82, 0.92], [-0.58, 0.12]], 0.06, 'trim', [0, 0, 0], { edges: 1 }),
+    P(exSide([[-0.4, 0.2], [-0.72, 0.52], [-0.84, 0.52], [-0.78, 0.15]], 0.05), 'trim')
+  ] }),
+  gunner: () => ({ nose: 1.25, engines: [[-0.88, 0.1, 0.24, 0.13, 0.26], [-0.88, 0.1, -0.24, 0.13, 0.26]], parts: [
+    P(exSide([[0.75, 0.12], [0.45, 0.36], [-0.6, 0.36], [-0.88, 0.16], [-0.88, -0.3], [0.45, -0.32]], 0.72), 'hull', null, null, { edges: 1 }),
+    P(exSide([[0.62, 0.16], [0.42, 0.32], [0.1, 0.32], [0.18, 0.16]], 0.5), 'eye'),
+    P(tube(0.14, 0.1, 0.65, 10), 'hull', [0.95, -0.1, 0], null, { edges: 1 }),
+    P(tube(0.11, 0.11, 0.08, 10), 'muzzle', [1.27, -0.1, 0]),
+    ...wings([[0.2, 0.36], [-0.2, 0.75], [-0.6, 0.75], [-0.62, 0.36]], 0.1, 'trim', [0, -0.08, 0], { edges: 1 })
+  ] })
+};
+const designCache = {};
+function getDesign(kind, id) { const k = kind + id; return designCache[k] || (designCache[k] = (kind === 's' ? SHIP_DESIGNS : ENEMY_DESIGNS)[id]()); }
+function buildModel(d, mats) {
+  const group = new THREE.Group();
+  const res = { group, flames: [], flaps: [], nose: d.nose, engines: d.engines };
+  for (const pt of d.parts) {
+    const mesh = new THREE.Mesh(pt.g, mats[pt.m] || mats.hull);
+    if (pt.p) mesh.position.set(pt.p[0], pt.p[1], pt.p[2]);
+    if (pt.e) mesh.add(new THREE.LineSegments(pt.e, mats.edge));
+    group.add(mesh);
+    if (pt.flap) res.flaps.push({ mesh, side: pt.flap });
+  }
+  for (const [x, y, z, r, len] of d.engines) {
+    const nac = new THREE.Mesh(ENG.nac, mats.hull); nac.scale.set(len, r, r); nac.position.set(x, y, z); group.add(nac);
+    const disc = new THREE.Mesh(ENG.disc, mats.engine); disc.scale.setScalar(r); disc.position.set(x - len / 2 - 0.01, y, z); group.add(disc);
+    const fl = new THREE.Mesh(ENG.flame, mats.flame); fl.position.set(x - len / 2, y, z); fl.scale.set(r * 4, r, r); group.add(fl);
+    res.flames.push({ mesh: fl, r, ph: Math.random() * 6 });
+  }
+  return res;
+}
+function animateModel(m, t, boost = 1) {
+  for (const f of m.flames) f.mesh.scale.x = f.r * (2.6 + boost * 2.2 + Math.sin(t * 38 + f.ph) * 0.7 + Math.random() * 0.5);
+  for (const f of m.flaps) f.mesh.rotation.x = -f.side * (0.2 + Math.sin(t * 7) * 0.45);
+}
+function shipMats(color, accent, edge) {
+  const c = new THREE.Color(color), a = new THREE.Color(accent);
+  return {
+    hull: new THREE.MeshStandardMaterial({ color: 0x2a2f4a, emissive: c.clone().multiplyScalar(0.08), metalness: 0.7, roughness: 0.32, flatShading: true }),
+    trim: new THREE.MeshStandardMaterial({ color: a.clone().multiplyScalar(0.4), emissive: a, emissiveIntensity: 0.55, metalness: 0.4, roughness: 0.35, flatShading: true }),
+    glow: new THREE.MeshBasicMaterial({ color: c.clone().multiplyScalar(1.1) }),
+    canopy: new THREE.MeshStandardMaterial({ color: 0x0b1030, emissive: c.clone().lerp(_cw, 0.5), emissiveIntensity: 0.55, metalness: 0.9, roughness: 0.08 }),
+    edge: new THREE.LineBasicMaterial({ color: edge ?? color, transparent: true, opacity: 0.85 }),
+    engine: new THREE.MeshBasicMaterial({ color: c.clone().lerp(_cw, 0.55) }),
+    flame: new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false })
+  };
+}
+function setShipMatColors(mats, color, accent) {
+  const c = new THREE.Color(color), a = new THREE.Color(accent);
+  mats.hull.emissive.copy(c).multiplyScalar(0.08);
+  mats.trim.color.copy(a).multiplyScalar(0.4); mats.trim.emissive.copy(a);
+  mats.glow.color.copy(c).multiplyScalar(1.1);
+  mats.canopy.emissive.copy(c).lerp(_cw, 0.5);
+  mats.edge.color.copy(c);
+  mats.engine.color.copy(c).lerp(_cw, 0.55);
+  mats.flame.color.copy(c);
+}
+// Miniaturas para o hangar (renderer à parte, sem bloom)
+const thumbCache = {};
+let thumbKit = null;
+function shipThumb(id) {
+  if (thumbCache[id]) return thumbCache[id];
+  try {
+    if (!thumbKit) {
+      const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      r.setSize(240, 140, false);
+      const sc = new THREE.Scene();
+      sc.add(new THREE.AmbientLight(0x9080d0, 2.4));
+      const k = new THREE.DirectionalLight(0xffffff, 2.4); k.position.set(-3, 6, 5); sc.add(k);
+      const rim = new THREE.DirectionalLight(0x33ccff, 1.6); rim.position.set(4, -2, -3); sc.add(rim);
+      const cam = new THREE.PerspectiveCamera(32, 240 / 140, 0.1, 50);
+      cam.position.set(1.0, 1.55, 3.35); cam.lookAt(-0.05, -0.05, 0);
+      thumbKit = { r, sc, cam };
+    }
+    const sh = shipById(id);
+    const mats = shipMats(sh.color, sh.accent);
+    const m = buildModel(getDesign('s', id), mats);
+    m.group.rotation.y = -0.35;
+    animateModel(m, 0.3, 0.6);
+    thumbKit.sc.add(m.group);
+    thumbKit.r.render(thumbKit.sc, thumbKit.cam);
+    thumbCache[id] = thumbKit.r.domElement.toDataURL();
+    thumbKit.sc.remove(m.group);
+    Object.values(mats).forEach(x => x.dispose());
+  } catch (err) { thumbCache[id] = ''; }
+  return thumbCache[id];
+}
+
 /* =====================================================================
    JOGADOR
    ===================================================================== */
@@ -842,28 +1020,14 @@ const playerGroup = new THREE.Group();
 scene.add(playerGroup);
 const shipRoot = new THREE.Group();
 playerGroup.add(shipRoot);
-const coreMat = new THREE.MeshStandardMaterial({ color: 0x9fffff, emissive: 0x00d8ff, emissiveIntensity: 1.5, roughness: 0.2, metalness: 0.3 });
-shipRoot.add(new THREE.Mesh(new THREE.SphereGeometry(0.55, 32, 20), coreMat));
-const innerGlow = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-innerGlow.position.x = 0.18;
-shipRoot.add(innerGlow);
-const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(0.82, 1), new THREE.MeshBasicMaterial({ color: 0x00f0ff, wireframe: true, transparent: true, opacity: 0.4 }));
-shipRoot.add(shell);
-const ring = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.065, 8, 56), new THREE.MeshBasicMaterial({ color: 0xff2bd6 }));
-ring.rotation.x = 1.25;
-shipRoot.add(ring);
-const cannon = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.62, 12), new THREE.MeshBasicMaterial({ color: 0xffe066 }));
-cannon.rotation.z = -Math.PI / 2;
-cannon.position.x = 0.72;
-shipRoot.add(cannon);
-const finMat = new THREE.MeshStandardMaterial({ color: 0x220a40, emissive: 0xff2bd6, emissiveIntensity: 0.9 });
-for (const s of [-1, 1]) {
-  const fin = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.06, 0.3), finMat);
-  fin.position.set(-0.55, s * 0.42, 0);
-  fin.rotation.z = s * 0.55;
-  shipRoot.add(fin);
-}
-const playerLight = new THREE.PointLight(0x00e5ff, 40, 14, 2);
+const SHIP_SCALE = 0.95, BANK = 0.5;
+const bankRoot = new THREE.Group();
+bankRoot.rotation.x = BANK;
+shipRoot.add(bankRoot);
+const pMats = shipMats(0x00e5ff, 0xff2bd6);
+let playerModel = null, playerModelId = null;
+const playerLight = new THREE.PointLight(0x00e5ff, 26, 14, 2);
+playerLight.position.set(-0.6, 0.8, 1.6);
 playerGroup.add(playerLight);
 
 const shieldMat = new THREE.ShaderMaterial({
@@ -883,6 +1047,7 @@ const shieldMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
 });
 const shieldBubble = new THREE.Mesh(new THREE.SphereGeometry(1.25, 32, 20), shieldMat);
+shieldBubble.scale.set(1.12, 0.72, 0.9);
 playerGroup.add(shieldBubble);
 
 // Drones de apoio (upgrade)
@@ -904,15 +1069,26 @@ const trailColor = new THREE.Color(0x00e5ff), trailAccent = new THREE.Color(0xff
 function applyShipLook() {
   const sh = shipById(save.ship);
   const c = new THREE.Color(sh.color), a = new THREE.Color(sh.accent);
-  coreMat.emissive.copy(c); coreMat.color.copy(c).lerp(_cw, 0.6);
-  shell.material.color.copy(c);
-  ring.material.color.copy(a);
-  finMat.emissive.copy(a);
+  if (playerModelId !== sh.id) {
+    if (playerModel) bankRoot.remove(playerModel.group);
+    playerModel = buildModel(getDesign('s', sh.id), pMats);
+    playerModel.group.scale.setScalar(SHIP_SCALE);
+    bankRoot.add(playerModel.group);
+    playerModelId = sh.id;
+  }
+  setShipMatColors(pMats, sh.color, sh.accent);
   playerLight.color.copy(c);
   trailColor.copy(c); trailAccent.copy(a);
 }
 
-const player = { y: 0, vy: 0, invuln: 0, safe: 0, fireTimer: 0, visScale: 1 };
+const player = { y: 0, vy: 0, invuln: 0, safe: 0, fireTimer: 0, visScale: 1, boost: 0 };
+// Pontos do modelo em coordenadas do mundo (aproximação com a inclinação)
+function shipPoint(lx) {
+  const sc = player.visScale * SHIP_SCALE, a = shipRoot.rotation.z;
+  return { x: PLAYER_X + Math.cos(a) * lx * sc, y: player.y + Math.sin(a) * lx * sc };
+}
+const noseX = () => playerModel ? playerModel.nose : 1;
+const tailX = () => playerModel ? playerModel.engines[0][0] - playerModel.engines[0][4] / 2 - 0.15 : -1;
 
 /* =====================================================================
    OBSTÁCULOS
@@ -932,10 +1108,32 @@ const paletteMats = PALETTE.map(c => ({
 const blockGeo = new THREE.BoxGeometry(1, 1, 1);
 const blockEdges = new THREE.EdgesGeometry(blockGeo);
 const blockEdgeMat = new THREE.LineBasicMaterial({ color: 0xffb070 });
-const enemyGeo = new THREE.IcosahedronGeometry(0.62, 0);
-const enemyShellGeo = new THREE.OctahedronGeometry(1.0, 0);
-const eyeGeo = new THREE.SphereGeometry(0.2, 12, 10);
-const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const enemyMatCache = {};
+function enemyMats(col, eyeCol = 0xffffff) {
+  const k = col + '_' + eyeCol;
+  let sh = enemyMatCache[k];
+  if (!sh) {
+    const c = new THREE.Color(col);
+    sh = enemyMatCache[k] = {
+      trim: new THREE.MeshStandardMaterial({ color: c.clone().multiplyScalar(0.35), emissive: c, emissiveIntensity: 0.6, flatShading: true, metalness: 0.4, roughness: 0.4 }),
+      edge: new THREE.LineBasicMaterial({ color: c }),
+      eye: new THREE.MeshBasicMaterial({ color: eyeCol }),
+      muzzle: new THREE.MeshBasicMaterial({ color: 0xffd060 }),
+      engine: new THREE.MeshBasicMaterial({ color: c.clone().lerp(_cw, 0.5) }),
+      flame: new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false })
+    };
+  }
+  const hull = new THREE.MeshStandardMaterial({ color: 0x2c1830, emissive: col, emissiveIntensity: 0.12, flatShading: true, metalness: 0.6, roughness: 0.35 });
+  return { ...sh, hull, glow: sh.trim, canopy: sh.eye };
+}
+function makeEnemyModel(kind, col, eyeCol, scale) {
+  const mats = enemyMats(col, eyeCol);
+  const m = buildModel(getDesign('e', kind), mats);
+  m.group.rotation.y = Math.PI;
+  m.group.scale.setScalar(scale);
+  m.mat = mats.hull;
+  return m;
+}
 
 const obstacles = [];
 let spawnIndex = 0, lastGapY = 0;
@@ -1012,18 +1210,14 @@ function spawnObstacle(x) {
   } else if (type === 'enemy') {
     const shooter = d >= 7 && Math.random() < Math.min(0.35 + (d - 7) * 0.02, 0.7);
     const col = shooter ? 0xff7a1a : 0xff1fb4;
-    const mat = new THREE.MeshStandardMaterial({ color: 0x2a0020, emissive: col, emissiveIntensity: 1.0, flatShading: true, metalness: 0.3, roughness: 0.4 });
+    const model = makeEnemyModel(shooter ? 'gunner' : 'fighter', col, shooter ? 0xffb040 : 0xffffff, shooter ? 0.95 : 0.9);
+    const mat = model.mat;
     const body = new THREE.Group();
-    const mesh = new THREE.Mesh(enemyGeo, mat);
-    body.add(mesh);
-    const shellM = new THREE.Mesh(enemyShellGeo, new THREE.MeshBasicMaterial({ color: col, wireframe: true, transparent: true, opacity: 0.6 }));
-    body.add(shellM);
-    const eye = new THREE.Mesh(eyeGeo, eyeMat);
-    eye.position.set(-0.5, 0, 0.12);
-    body.add(eye);
+    body.add(model.group);
+    body.rotation.x = BANK;
     group.add(body);
     const hp = 3 + Math.floor(d / 7);
-    o.enemies.push({ body, mesh, shell: shellM, mat, hp, maxHp: hp, flash: 0, dead: false, shooter,
+    o.enemies.push({ body, model, mat, hp, maxHp: hp, flash: 0, dead: false, shooter,
       amp: Math.max(0.3, gap / 2 - 1.0), speed: rand(1.4, 2.3) + d * 0.015, t: rand(0, 6.28), ly: 0, fireCd: rand(1.2, 2.4), color: col });
   }
   obstacles.push(o);
@@ -1032,7 +1226,7 @@ function spawnObstacle(x) {
 function disposeObstacle(o) {
   scene.remove(o.group);
   for (const b of o.blocks) b.mat.dispose();
-  for (const e of o.enemies) { e.mat.dispose(); e.shell.material.dispose(); }
+  for (const e of o.enemies) e.mat.dispose();
 }
 
 /* =====================================================================
@@ -1062,18 +1256,18 @@ function spawnBullet(x, y, a, dmg, mat) {
 function fire() {
   const n = stats.projectiles;
   const step = n > 1 ? Math.min(0.11, 0.36 / (n - 1)) : 0;
-  const sc = player.visScale;
+  const sc = player.visScale, mz = shipPoint(noseX());
   const mat = stats.explosive ? bulletMatExp : bulletMat;
   for (let i = 0; i < n; i++) {
     const a = (i - (n - 1) / 2) * step;
-    spawnBullet(PLAYER_X + 0.8 * sc, player.y + Math.sin(a) * 0.4, a, stats.damage, mat);
+    spawnBullet(mz.x, mz.y + Math.sin(a) * 0.4, a, stats.damage, mat);
   }
   for (let i = 0; i < stats.drones; i++) {
     const p = droneWorldPos(i);
     spawnBullet(p.x + 0.35, p.y, 0, stats.damage * 0.6, bulletMatDrone);
   }
   _c1.set(0xfff0a0);
-  emit(PLAYER_X + 0.95 * sc, player.y, 0, 4, 0, 0, _c1, 0.7, 0.07, 0, 1);
+  emit(mz.x + 0.1, mz.y, 0, 4, 0, 0, _c1, 0.7 * sc, 0.07, 0, 1);
   Sfx.play('shoot');
 }
 function removeBullet(i) { const b = bullets[i]; b.mesh.visible = false; bulletPool.push(b.mesh); bullets.splice(i, 1); }
@@ -1181,14 +1375,27 @@ const lasers = [], minions = [];
    UI
    ===================================================================== */
 const ui = {
-  hud: $('hud'), score: $('score'), bestVal: $('bestVal'), wave: $('wave'), shields: $('shields'), pips: [...$('pips').children],
+  hud: $('hud'), score: $('score'), bestVal: $('bestVal'), wave: $('wave'), shields: $('shields'), rNext: $('rNext'), route: $('route'),
   buffs: $('buffs'), hint: $('hint'), banner: $('banner'), flash: $('damageFlash'), floats: $('floats'), gemVal: $('gemVal'), gemHud: $('gemHud'),
-  combo: $('combo'), comboN: $('comboN'), comboM: $('comboM'), comboBar: $('comboBar'), progress: $('progressWrap'),
+  combo: $('combo'), comboN: $('comboN'), comboM: $('comboM'), comboBar: $('comboBar'),
   bossBar: $('bossBar'), bossFill: $('bossFill'), bossGhost: $('bossGhost'),
   menu: $('menu'), hangar: $('hangar'), upgrade: $('upgradeMenu'), pause: $('pauseMenu'), over: $('gameOver'), cards: $('cards')
 };
 let lastShown = {};
 function showOverlay(el, on) { el.classList.toggle('show', on); }
+const routeSegs = [], routeMarks = [];
+(() => {
+  const tr = $('rTrack');
+  for (let i = 0; i < BOSS_EVERY; i++) {
+    const seg = document.createElement('i'); tr.appendChild(seg); routeSegs.push(seg);
+    if ((i + 1) % UPGRADE_EVERY === 0) {
+      const m = document.createElement('b');
+      const last = i === BOSS_EVERY - 1;
+      m.textContent = last ? '☠' : '▲'; if (last) m.className = 'sk';
+      tr.appendChild(m); routeMarks.push(m);
+    }
+  }
+})();
 function waveNum() { return Math.floor(passedCount / UPGRADE_EVERY) + 1; }
 function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
 
@@ -1201,17 +1408,18 @@ function updateHUD(force = false) {
     lastShown.shield = shKey;
   }
   const inBoss = phase !== 'run';
-  const p = passedCount % UPGRADE_EVERY;
-  const nextIsBoss = (Math.floor(passedCount / UPGRADE_EVERY) + 1) * UPGRADE_EVERY === nextBossAt;
-  const pk = p + '|' + nextIsBoss + '|' + inBoss;
-  if (force || lastShown.pips !== pk) {
-    ui.pips.forEach((el, i) => { el.classList.toggle('on', i < p); el.classList.toggle('boss', nextIsBoss); });
-    $('pLabel').textContent = nextIsBoss ? '⚠ BOSS A CAMINHO' : 'PRÓXIMO UPGRADE';
-    ui.progress.classList.toggle('hidden', inBoss);
-    lastShown.pips = pk;
+  const prog = clamp(passedCount - (nextBossAt - BOSS_EVERY), 0, BOSS_EVERY);
+  const rk = prog + '|' + inBoss + '|' + bossCount;
+  if (force || lastShown.route !== rk) {
+    lastShown.route = rk;
+    ui.route.classList.toggle('hidden', inBoss);
+    routeSegs.forEach((el, i) => { el.classList.toggle('on', i < prog); el.classList.toggle('now', i === prog); });
+    routeMarks.forEach((el, k) => el.classList.toggle('on', prog >= (k + 1) * UPGRADE_EVERY));
+    ui.wave.textContent = 'SETOR ' + (bossCount + 1) + ' · ONDA ' + waveNum();
+    const toUp = UPGRADE_EVERY - (prog % UPGRADE_EVERY), bossNext = prog >= BOSS_EVERY - UPGRADE_EVERY;
+    ui.rNext.textContent = bossNext ? '☠ BOSS EM ' + (BOSS_EVERY - prog) : '▲ UPGRADE EM ' + toUp;
+    ui.rNext.classList.toggle('boss', bossNext);
   }
-  const w = inBoss ? 'BOSS' : 'ONDA ' + waveNum();
-  if (force || lastShown.wave !== w) { ui.wave.textContent = w; lastShown.wave = w; }
   if (run && (force || lastShown.gems !== run.gems)) { ui.gemVal.textContent = run.gems; if (gemBump) bump(ui.gemHud); gemBump = false; lastShown.gems = run.gems; }
   if (run) {
     const on = run.combo >= 3;
@@ -1224,7 +1432,7 @@ function updateHUD(force = false) {
   }
 }
 function buffChipsHTML() {
-  return UPGRADES.filter(u => levels[u.id]).map(u => `<span class="chip" title="${u.name}">${u.icon} <b>${u.id === 'shield' ? '+' + levels[u.id] : 'NV' + levels[u.id]}</b></span>`).join('');
+  return UPGRADES.filter(u => levels[u.id]).map(u => `<span class="chip r-${u.rarity}" title="${u.name}">${u.icon}<b>${u.id === 'shield' ? '+' + levels[u.id] : levels[u.id]}</b></span>`).join('');
 }
 function updateBuffs() { ui.buffs.innerHTML = buffChipsHTML(); }
 function showBanner(html, warn = false) {
@@ -1381,6 +1589,7 @@ function endRun() {
 function flap() {
   if (state !== 'playing') return;
   player.vy = stats.flap;
+  player.boost = 1;
   flaps++;
   Sfx.play('flap');
   _c1.copy(trailColor).lerp(_cw, 0.4);
@@ -1771,15 +1980,17 @@ function removeLaser(i) {
   lasers.splice(i, 1);
 }
 
-const minionGeo = new THREE.TetrahedronGeometry(0.55);
+
 function spawnMinion(x, y) {
   const col = boss ? boss.type.color : 0xff2bd6;
-  const mat = new THREE.MeshStandardMaterial({ color: 0x220018, emissive: col, emissiveIntensity: 1.1, flatShading: true });
-  const mesh = new THREE.Mesh(minionGeo, mat);
+  const model = makeEnemyModel('fighter', col, 0xffffff, 0.62);
+  const mat = model.mat, mesh = new THREE.Group();
+  mesh.add(model.group);
+  mesh.rotation.x = BANK;
   mesh.position.set(x, y, 0);
   scene.add(mesh);
   const tier = boss ? boss.tier : 0;
-  minions.push({ mesh, mat, x, y, baseY: clamp(y, WORLD_BOTTOM + 1.5, WORLD_TOP - 1.5), t: rand(0, 6), amp: rand(1, 2.4), vx: -rand(5.5, 7.5), hp: 2 + tier * 1.5, flash: 0, dead: false });
+  minions.push({ mesh, mat, model, x, y, baseY: clamp(y, WORLD_BOTTOM + 1.5, WORLD_TOP - 1.5), t: rand(0, 6), amp: rand(1, 2.4), vx: -rand(5.5, 7.5), hp: 2 + tier * 1.5, flash: 0, dead: false });
 }
 function damageMinion(m, dmg) {
   if (m.dead) return;
@@ -1803,9 +2014,10 @@ function updateMinions(dt) {
     m.baseY += clamp(player.y - m.baseY, -1, 1) * dt * 0.8;
     m.y = m.baseY + Math.sin(m.t * 3) * m.amp;
     m.flash = Math.max(0, m.flash - dt * 6);
-    m.mat.emissiveIntensity = 1.1 + m.flash * 2.5;
+    m.mat.emissiveIntensity = 0.15 + m.flash * 2.5;
     m.mesh.position.set(m.x, m.y, 0);
-    m.mesh.rotation.x += dt * 4; m.mesh.rotation.z += dt * 3;
+    m.mesh.rotation.z = -clamp(Math.cos(m.t * 3) * m.amp * 0.2, -0.5, 0.5);
+    animateModel(m.model, time, 1.2);
     if (state === 'playing' && (m.x - PLAYER_X) ** 2 + (m.y - player.y) ** 2 < (r + 0.45) ** 2) {
       const res = hitPlayer();
       if (res === 'absorbed') damageMinion(m, 999);
@@ -1962,8 +2174,9 @@ function updatePlayer(dt) {
 
   const sc = player.visScale;
   _c1.copy(trailColor).offsetHSL(Math.sin(time * 3) * 0.04, 0, 0.05);
-  emit(PLAYER_X - 0.5 * sc, player.y + (Math.random() - 0.5) * 0.3 * sc, (Math.random() - 0.5) * 0.3, -1.5, (Math.random() - 0.5), 0, _c1, 0.55 * sc, 0.45, 0, 1);
-  if (Math.random() < 0.5) emit(PLAYER_X - 0.6 * sc, player.y, 0, -2, (Math.random() - 0.5) * 2, (Math.random() - 0.5), trailAccent, 0.3 * sc, 0.35, 0, 1);
+  const tp = shipPoint(tailX());
+  emit(tp.x, tp.y + (Math.random() - 0.5) * 0.15 * sc, (Math.random() - 0.5) * 0.3, -1.5, (Math.random() - 0.5), 0, _c1, 0.5 * sc, 0.4, 0, 1);
+  if (Math.random() < 0.5) emit(tp.x - 0.1, tp.y, 0, -2, (Math.random() - 0.5) * 2, (Math.random() - 0.5), trailAccent, 0.28 * sc, 0.35, 0, 1);
 }
 
 function spawner() {
@@ -2050,16 +2263,17 @@ function updateObstacles(dt) {
       e.t += dt * e.speed;
       e.ly = Math.sin(e.t) * e.amp;
       e.body.position.y = e.ly;
-      e.mesh.rotation.x += dt * 1.5; e.mesh.rotation.y += dt * 2.2;
-      e.shell.rotation.z -= dt * 2; e.shell.rotation.y += dt * 1.2;
+      e.body.rotation.z = -clamp(Math.cos(e.t) * e.amp * e.speed * 0.12, -0.45, 0.45);
+      e.body.rotation.x = BANK + Math.sin(time * 2 + e.speed) * 0.12;
+      animateModel(e.model, time, 0.8);
       e.flash = Math.max(0, e.flash - dt * 6);
-      e.mat.emissiveIntensity = 1 + e.flash * 2.5;
-      e.body.scale.setScalar(1 + e.flash * 0.18 + Math.sin(time * 8) * 0.03);
+      e.mat.emissiveIntensity = 0.12 + e.flash * 2.5;
+      e.body.scale.setScalar(1 + e.flash * 0.15);
       if (e.shooter && state === 'playing' && o.x < 19 && o.x > PLAYER_X + 3.5) {
         e.fireCd -= dt;
         if (e.fireCd <= 0) {
           e.fireCd = Math.max(0.9, 2.2 - passedCount * 0.02) + Math.random() * 0.6;
-          const ex = o.x - 0.6, ey = o.gy + e.ly;
+          const ex = o.x - 1.25, ey = o.gy + e.ly - 0.1;
           const dx = PLAYER_X - ex, dy = player.y - ey, len = Math.hypot(dx, dy) || 1;
           const sp = 9 + Math.min(passedCount * 0.06, 4);
           spawnEBullet(ex, ey, dx / len * sp, dy / len * sp, 0xff4030);
@@ -2295,11 +2509,11 @@ function updatePlayerVisual(dt) {
   player.visScale += (stats.size - player.visScale) * Math.min(1, dt * 8);
   playerGroup.scale.setScalar(player.visScale);
   playerGroup.position.set(PLAYER_X, player.y, 0);
-  const tilt = clamp(player.vy * 0.045, -0.7, 0.55);
+  const tilt = clamp(player.vy * 0.04, -0.6, 0.45);
   shipRoot.rotation.z += (tilt - shipRoot.rotation.z) * Math.min(1, dt * 10);
-  shell.rotation.x += dt * 1.3; shell.rotation.y += dt * 2.1;
-  ring.rotation.z += dt * 3;
-  innerGlow.scale.setScalar(1 + Math.sin(time * 12) * 0.12);
+  player.boost = Math.max(0, player.boost - dt * 4);
+  bankRoot.rotation.x = BANK + Math.sin(time * 1.7) * 0.07 - player.boost * 0.12;
+  if (playerModel) animateModel(playerModel, time * (1 + player.boost), 0.7 + player.boost * 1.3);
   shieldBubble.visible = stats.shield > 0 || player.invuln > 0;
   shieldMat.uniforms.uTime.value = time;
   shieldMat.uniforms.uOpacity.value = stats.shield > 0 ? 0.9 + Math.sin(time * 4) * 0.2 : Math.max(0, player.invuln) * 0.6;
@@ -2312,7 +2526,7 @@ function updatePlayerVisual(dt) {
       if (d.visible) { const p = droneWorldPos(i); d.position.set(p.x, p.y, p.z); d.rotation.y += dt * 4; d.rotation.x += dt * 2; }
     }
   }
-  playerLight.intensity = 40 + Math.sin(time * 10) * 6;
+  playerLight.intensity = 26 + Math.sin(time * 10) * 4;
 }
 
 function updateCamera(dt) {
@@ -2373,7 +2587,8 @@ function frame() {
     scroll += 6 * raw;
     player.y = Math.sin(time * 2) * 1.3;
     player.vy = Math.cos(time * 2) * 6;
-    emit(PLAYER_X - 0.5 * player.visScale, player.y, 0, -7, (Math.random() - 0.5), 0, trailColor, 0.55, 0.6, 0, 0.5);
+    const tp = shipPoint(tailX());
+    emit(tp.x, tp.y, 0, -7, (Math.random() - 0.5), 0, trailColor, 0.5, 0.6, 0, 0.5);
     updateFX(raw);
     updateBackground(raw, 6);
   } else {
@@ -2419,7 +2634,8 @@ function renderHangar() {
       const owned = !!save.ships[sh.id], sel = save.ship === sh.id;
       const el = document.createElement('div');
       el.className = 'item' + (sel ? ' sel' : '') + (owned ? '' : ' locked');
-      el.innerHTML = `<div class="swatch" style="--c1:${hexCss(sh.color)};--c2:${hexCss(sh.accent)}"></div><div class="iname">${sh.name}</div><div class="idesc">${sh.desc}</div>`;
+      const th = shipThumb(sh.id);
+      el.innerHTML = (th ? `<img class="thumb" src="${th}" alt="" style="--c1:${hexCss(sh.color)}">` : `<div class="swatch" style="--c1:${hexCss(sh.color)};--c2:${hexCss(sh.accent)}"></div>`) + `<div class="iname">${sh.name}</div><div class="idesc">${sh.desc}</div>`;
       if (sel) el.appendChild(mkBtn('✔ SELECIONADA', 'selBtn', true));
       else if (owned) el.appendChild(mkBtn('SELECIONAR', 'selBtn', false, () => { save.ship = sh.id; persist(); goMenuLook(); renderHangar(); Sfx.play('pick'); }));
       else {
