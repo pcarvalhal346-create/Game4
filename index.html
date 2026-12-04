@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>NEON FLAP — Roguelike Shooter 3D</title>
+<meta name="theme-color" content="#05010d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -155,6 +162,11 @@
   .menuStats{margin-top:6px;font-size:14px;letter-spacing:1px;color:#89a}
   .toggles{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
   .tg{font-size:14px;font-weight:700;letter-spacing:1px;padding:6px 12px;border-radius:8px;border:1px solid rgba(0,240,255,.4);background:rgba(0,0,0,.3);color:#9bd}
+  .setGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
+  .setGrid .tg{font-size:16px;padding:12px 14px}
+  .setNote{font-size:14px;color:#9ab;max-width:420px;margin:0 auto 14px}
+  .lefty .spBtn{right:auto;left:18px}
+  .lefty #buffs{left:auto;right:16px;justify-content:flex-end}
   .tg.on{color:#fff;border-color:var(--cyan);box-shadow:0 0 10px rgba(0,240,255,.4);background:rgba(0,240,255,.12)}
   .dInfo{display:block;font-family:'Rajdhani',sans-serif;font-size:13px;letter-spacing:1px;font-weight:600;color:#fbd;text-shadow:none;margin-top:2px}
   #toasts{position:fixed;top:86px;left:50%;transform:translateX(-50%);z-index:40;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
@@ -262,6 +274,29 @@
   .buyBtn.cant{border-color:#555;color:#aaa}
   #err{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:20px;z-index:50;background:#05010d}
 
+  /* Ecrãs baixos (telemóvel deitado): menus compactos e com scroll */
+  .overlay{overflow-y:auto;justify-content:safe center}
+  @media (max-height:520px){
+    .title{font-size:clamp(34px,6vw,56px)}
+    .subtitle{margin:4px 0 8px;font-size:11px}
+    .menuInfo{margin-bottom:6px}
+    .howto{display:none}
+    .bigBtn{font-size:16px;padding:8px 22px;min-width:180px;margin:3px}
+    .dInfo{font-size:11px}
+    .panel{padding:14px 22px}
+    .menuBest{margin-top:4px;font-size:13px}
+    .menuStats{display:none}
+    .toggles{margin-top:8px}
+    .panel h2{font-size:28px}
+    .setGrid{gap:6px;margin:8px 0}
+    .setGrid .tg{padding:8px 10px;font-size:14px}
+    .setNote{display:none}
+    .card{min-height:200px;padding:14px 10px}
+    .card .icon{font-size:34px;margin:6px 0 4px}
+    .card .desc{font-size:13px}
+    .card .name{min-height:30px;font-size:14px}
+    .thumb{height:64px}
+  }
   @media (max-width:700px){
     #score{font-size:32px}
     #hudLeft{min-width:0;padding:6px 12px 8px}
@@ -339,15 +374,28 @@
       <li>Destrói <span class="red">blocos vermelhos</span> e <span class="pink">inimigos</span>, apanha <span class="gm">◆ cristais</span></li>
       <li><b>Upgrade</b> a cada 5 obstáculos · <span class="red">BOSS</span> a cada 15</li>
       <li>Gasta cristais no <b>Hangar</b>: novas naves e melhorias permanentes</li>
-      <li><b>P</b> pausa · <b>R</b> reinício rápido · <b>M</b> som · <b>N</b> música</li>
+      <li><b>E</b> especial · <b>P</b> pausa · <b>R</b> reinício rápido · <b>M</b> som · <b>N</b> música</li>
     </ul>
     <div class="menuBest">RECORDE: <span id="menuBest">0</span></div>
     <div class="menuStats" id="menuStats"></div>
-    <div class="toggles">
+    <div class="toggles"><button id="btnSettings" class="tg on">⚙ DEFINIÇÕES</button></div>
+  </div>
+</div>
+
+<div id="settings" class="overlay">
+  <div class="panel setPanel">
+    <h2>DEFINIÇÕES</h2>
+    <div class="setGrid">
       <button id="tgSound" class="tg">🔊 Som</button>
       <button id="tgMusic" class="tg">♪ Música</button>
       <button id="tgFx" class="tg">✦ Efeitos reduzidos</button>
+      <button id="tgVib" class="tg">📳 Vibração</button>
+      <button id="tgDmg" class="tg">✸ Números de dano</button>
+      <button id="tgLeft" class="tg">✋ Modo canhoto</button>
+      <button id="tgLang" class="tg on">🌐 Português</button>
     </div>
+    <p class="setNote">Toque em qualquer lado do ecrã para subir. O modo canhoto passa o botão especial para a esquerda.</p>
+    <button id="btnSettingsBack" class="bigBtn alt sm">◂ VOLTAR <small>(ESC)</small></button>
   </div>
 </div>
 
@@ -377,7 +425,7 @@
     <div id="pauseBuffs"></div>
     <div><button id="btnResume" class="bigBtn">▶ CONTINUAR</button></div>
     <div><button id="btnPauseRestart" class="bigBtn alt">↻ REINICIAR</button></div>
-    <div><button id="btnPauseMenu" class="bigBtn alt sm">MENU</button></div>
+    <div><button id="btnPauseSettings" class="bigBtn alt sm">⚙ DEFINIÇÕES</button><button id="btnPauseMenu" class="bigBtn alt sm">MENU</button></div>
   </div>
 </div>
 
@@ -440,7 +488,8 @@ const hexCss = c => '#' + c.toString(16).padStart(6, '0');
    ===================================================================== */
 function defaultSave() {
   return { crystals: 0, best: 0, ships: { pulsar: true }, ship: 'pulsar', perks: {},
-    totals: { runs: 0, bosses: 0, crystals: 0, bestWave: 1 }, settings: { sound: true, music: true, reduceFx: false },
+    totals: { runs: 0, bosses: 0, crystals: 0, bestWave: 1 }, settings: { sound: true, music: true, reduceFx: false, vibrate: true, dmgNums: true, lefty: false,
+      lang: (navigator.language || 'pt').toLowerCase().startsWith('pt') ? 'pt' : 'en' },
     daily: null, missions: [], mtier: {}, ach: {}, counters: {}, skins: {}, skin: {} };
 }
 function loadSave() {
@@ -465,6 +514,100 @@ function loadSave() {
 const save = loadSave();
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 const perkLv = id => save.perks[id] || 0;
+/* ---------- Idiomas (PT é o texto original; EN por dicionário) ---------- */
+const EN = {
+  // HUD / menus
+  'PONTOS': 'SCORE', 'ESPAÇO / CLIQUE PARA SUBIR': 'SPACE / CLICK TO RISE', 'O DISPARO É AUTOMÁTICO': 'SHOOTING IS AUTOMATIC',
+  'CRISTAIS': 'CRYSTALS', 'NAVE:': 'SHIP:', '▶ JOGAR': '▶ PLAY', '📅 DESAFIO DIÁRIO': '📅 DAILY CHALLENGE', 'NOVO': 'NEW',
+  'ESPAÇO / CLIQUE / TOQUE': 'SPACE / CLICK / TAP', 'para subir · disparo automático': 'to rise · auto-fire', 'Destrói': 'Destroy',
+  'blocos vermelhos': 'red blocks', 'e': 'and', 'inimigos': 'enemies', ', apanha': ', grab', '◆ cristais': '◆ crystals',
+  'a cada 5 obstáculos ·': 'every 5 obstacles ·', 'a cada 15': 'every 15', 'Gasta cristais no': 'Spend crystals in the',
+  ': novas naves e melhorias permanentes': ': new ships and permanent upgrades', 'pausa ·': 'pause ·', 'reinício rápido ·': 'quick restart ·',
+  'som ·': 'sound ·', 'música': 'music', 'especial ·': 'special ·', 'RECORDE:': 'BEST:', '🔊 Som': '🔊 Sound', '♪ Música': '♪ Music',
+  '✦ Efeitos reduzidos': '✦ Reduced effects', 'NAVES': 'SHIPS', 'OFICINA': 'WORKSHOP', 'MISSÕES': 'MISSIONS', '◂ VOLTAR': '◂ BACK',
+  'ESCOLHE UM UPGRADE': 'CHOOSE AN UPGRADE', 'PAUSA': 'PAUSED', 'P / ESC PARA CONTINUAR': 'P / ESC TO RESUME', '▶ CONTINUAR': '▶ RESUME',
+  '↻ REINICIAR': '↻ RESTART', 'FIM DE JOGO': 'GAME OVER', '★ NOVO RECORDE ★': '★ NEW RECORD ★', 'Obstáculos': 'Obstacles',
+  'Inimigos': 'Enemies', 'Blocos': 'Blocks', 'Onda': 'Wave', '(R / ESPAÇO)': '(R / SPACE)', 'DEFINIÇÕES': 'SETTINGS',
+  '⚙ DEFINIÇÕES': '⚙ SETTINGS', '📳 Vibração': '📳 Vibration', '✸ Números de dano': '✸ Damage numbers', '✋ Modo canhoto': '✋ Left-handed mode',
+  'Toque em qualquer lado do ecrã para subir. O modo canhoto passa o botão especial para a esquerda.': 'Tap anywhere on the screen to rise. Left-handed mode moves the special button to the left.',
+  'RECOMPENSA DO BOSS': 'BOSS REWARD', 'BOSS DERROTADO · SÓ CARTAS RARAS E ÉPICAS': 'BOSS DEFEATED · RARE AND EPIC CARDS ONLY',
+  '✔ SELECIONADA': '✔ SELECTED', 'SELECIONAR': 'SELECT', 'MÁXIMO': 'MAXED', 'MISSÕES ATIVAS': 'ACTIVE MISSIONS', 'MISSÕES COMPLETAS': 'MISSIONS COMPLETED',
+  // floats e banners
+  'ESPECIAL PRONTO!': 'SPECIAL READY!', 'ESCUDO!': 'SHIELD!', 'RENASCER!': 'REBORN!', 'BOSS DESTRUÍDO!': 'BOSS DESTROYED!', '+ESCUDO': '+SHIELD',
+  'QUASE! +5': 'CLOSE! +5', 'FASE 2': 'PHASE 2', 'DESAFIO DIÁRIO': 'DAILY CHALLENGE',
+  // raridades
+  'Comum': 'Common', 'Raro': 'Rare', 'Épico': 'Epic', 'Sinergia': 'Synergy',
+  // upgrades
+  '+1 Projétil': '+1 Projectile', 'Dispara um projétil extra em leque.': 'Fires an extra projectile in a spread.',
+  'Nave 20% Mais Pequena': 'Ship 20% Smaller', 'Tamanho e hitbox reduzidos em 20%. Passa em aberturas mais apertadas.': 'Size and hitbox reduced by 20%. Slip through tighter gaps.',
+  'Escudo de Energia': 'Energy Shield', 'Absorve 1 impacto (acumula até 5).': 'Absorbs 1 hit (stacks up to 5).',
+  'Cadência de Tiro +30%': 'Fire Rate +30%', 'Dispara 30% mais vezes por segundo.': 'Shoots 30% more times per second.',
+  'Gravidade Mais Leve': 'Lighter Gravity', 'Gravidade −20%: queda mais lenta e controlada.': 'Gravity −20%: slower, more controlled falls.',
+  'Dano +50%': 'Damage +50%', 'Cada projétil causa mais 50% de dano.': 'Each projectile deals 50% more damage.',
+  'Golpe Crítico': 'Critical Hit', '+12% de hipótese de um tiro causar 2,5× dano.': '+12% chance for a shot to deal 2.5× damage.',
+  'Projéteis Perfurantes': 'Piercing Shots', 'Os projéteis atravessam +1 alvo.': 'Projectiles pass through +1 target.',
+  'Munição Explosiva': 'Explosive Ammo', 'Os impactos explodem e causam dano em área.': 'Impacts explode and deal area damage.',
+  'Projéteis Teleguiados': 'Homing Shots', 'Os projéteis curvam na direção do alvo mais próximo.': 'Projectiles curve towards the nearest target.',
+  'Drone de Apoio': 'Support Drone', 'Um drone orbita a nave e dispara contigo (60% do dano).': 'A drone orbits your ship and fires with you (60% damage).',
+  'Aberturas +12%': 'Gaps +12%', 'Os próximos pilares têm aberturas maiores.': 'Upcoming pillars have wider gaps.',
+  'Dilatação Temporal': 'Time Dilation', 'O mundo move-se 10% mais devagar.': 'The world moves 10% slower.',
+  'Projéteis Velozes': 'Fast Shots', '+40% velocidade e projéteis maiores.': '+40% speed and bigger projectiles.',
+  'Escudo Regenerativo': 'Regenerating Shield', 'Ganha 1 escudo a cada 10 obstáculos e após cada boss.': 'Gain 1 shield every 10 obstacles and after each boss.',
+  'Estilhaços': 'Shrapnel', 'As explosões lançam 4 estilhaços que atingem outros alvos.': 'Explosions launch 4 shards that hit other targets.',
+  'Enxame de Mísseis': 'Missile Swarm', 'Os drones disparam mísseis teleguiados com o dobro do dano.': 'Drones fire homing missiles with double damage.',
+  'Fúria Crítica': 'Critical Fury', 'Críticos causam 3,5× dano e +10% de hipótese de crítico.': 'Crits deal 3.5× damage and +10% crit chance.',
+  'Muralha Viva': 'Living Wall', 'Quando um escudo parte, liberta uma onda que destrói balas e fere tudo à volta.': 'When a shield breaks, it releases a wave that destroys bullets and hurts everything nearby.',
+  'Barragem': 'Barrage', '+1 projétil e +25% de dano em todos os tiros.': '+1 projectile and +25% damage on every shot.',
+  'Pluma': 'Feather', 'Passar perto de um pilar dá +1 de combo extra e 10 pontos.': 'Close passes give +1 extra combo and 10 points.',
+  // naves
+  'Equilibrada e fiável. Ideal para começar.': 'Balanced and reliable. Ideal to start with.',
+  'Começa com +2 escudos. Um pouco maior e dispara 15% mais devagar.': 'Starts with +2 shields. A bit bigger and fires 15% slower.',
+  'Pequena e frenética: +35% cadência, −25% dano por tiro.': 'Small and frantic: +35% fire rate, −25% damage per shot.',
+  'Começa com 2 projéteis. Gravidade 10% mais forte.': 'Starts with 2 projectiles. Gravity 10% stronger.',
+  'Renasce uma vez por partida, com escudo e invulnerabilidade.': 'Revives once per run, with a shield and invulnerability.',
+  'Sobrecarga': 'Overdrive', '4 s de tiro muito rápido e perfurante.': '4 s of very fast, piercing fire.',
+  'Onda de Choque': 'Shockwave', 'Onda que destrói balas e fere tudo à volta. +1 escudo.': 'A wave that destroys bullets and hurts everything nearby. +1 shield.',
+  'Enxame': 'Swarm', 'Lança uma rajada de 16 mísseis teleguiados.': 'Launches a burst of 16 homing missiles.',
+  'Raio Cometa': 'Comet Beam', 'Raio contínuo que atravessa tudo durante 2,5 s.': 'A continuous beam that cuts through everything for 2.5 s.',
+  'Asas de Fogo': 'Wings of Fire', '3 s intocável: atravessa pilares e queima o que tocar.': '3 s untouchable: pass through pillars and burn whatever you touch.',
+  'Original': 'Original', 'Ouro': 'Gold', 'Ártico': 'Arctic', 'Tóxico': 'Toxic', 'Sombra': 'Shadow', 'Coral': 'Coral',
+  // oficina
+  'Blindagem': 'Armor', 'Começa cada partida com +1 escudo.': 'Start every run with +1 shield.',
+  'Canhões': 'Cannons', '+10% de dano por nível.': '+10% damage per level.', 'Ritmo': 'Rhythm', '+7% de cadência de tiro por nível.': '+7% fire rate per level.',
+  'Sorte': 'Luck', 'Upgrades raros e épicos aparecem mais vezes.': 'Rare and epic upgrades show up more often.',
+  'Íman': 'Magnet', 'Atrai cristais de mais longe.': 'Pulls crystals from further away.',
+  'Ganância': 'Greed', '+15% de cristais no fim de cada partida.': '+15% crystals at the end of each run.',
+  'Trocar Cartas': 'Reroll', '+1 troca de cartas de upgrade por partida.': '+1 upgrade card reroll per run.',
+  'Arranque': 'Head Start', 'Começa cada partida com 1 upgrade comum aleatório.': 'Start every run with 1 random common upgrade.',
+  'Quarta Opção': 'Fourth Option', 'Os menus de upgrade mostram 4 cartas.': 'Upgrade menus show 4 cards.',
+  // conquistas
+  'Caçador': 'Hunter', 'Derrota o primeiro boss.': 'Defeat your first boss.', 'Imparável': 'Unstoppable', 'Derrota 3 bosses na mesma partida.': 'Defeat 3 bosses in one run.',
+  'Mil Volts': 'Thousand Volts', 'Faz 1000 pontos numa partida.': 'Score 1000 points in one run.', 'Maestro': 'Maestro', 'Chega a um combo de 50.': 'Reach a 50 combo.',
+  'Intocável': 'Untouchable', 'Chega ao primeiro boss sem levar dano.': 'Beat the first boss without taking a hit.', 'Alquimista': 'Alchemist', 'Escolhe uma sinergia.': 'Pick a synergy.',
+  'Especialista': 'Specialist', 'Usa o especial 5 vezes numa partida.': 'Use your special 5 times in one run.', 'Colecionador': 'Collector', 'Desbloqueia todas as naves.': 'Unlock every ship.',
+  'Explorador': 'Explorer', 'Chega ao setor 5.': 'Reach sector 5.', 'Rotina': 'Routine', 'Joga um desafio diário.': 'Play a daily challenge.',
+  // biomas e bosses
+  'Grelha Neon': 'Neon Grid', 'Oceano Digital': 'Digital Ocean', 'Deserto Solar': 'Solar Desert', 'Vazio Esmeralda': 'Emerald Void', 'Tempestade Rubi': 'Ruby Storm',
+  'SENTINELA': 'SENTINEL', 'COLOSSO': 'COLOSSUS', 'HIDRA': 'HYDRA', 'O Olho da Grelha': 'The Eye of the Grid', 'Fortaleza de Plasma': 'Plasma Fortress', 'Enxame Tríplice': 'Triple Swarm'
+};
+const isEN = () => save.settings.lang === 'en';
+const T = s => (isEN() && EN[s] !== undefined ? EN[s] : s);
+const L = (pt, en) => (isEN() ? en : pt);
+// Traduz os textos fixos do HTML (guarda o original em português)
+function translateDOM() {
+  document.documentElement.lang = isEN() ? 'en' : 'pt';
+  for (const id of ['hud', 'menu', 'hangar', 'upgradeMenu', 'pauseMenu', 'gameOver', 'settings']) {
+    const root = $(id); if (!root) continue;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (n.__pt === undefined) { const t = n.nodeValue.trim(); if (!t || !(t in EN)) continue; n.__pt = t; }
+      const tr = T(n.__pt);
+      n.nodeValue = n.nodeValue.replace(/\S[\s\S]*\S|\S/, tr);
+    }
+  }
+}
+
+function buzz(p) { if (save.settings.vibrate && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} }
 // Perks durante a partida (no desafio diário todos jogam em igualdade, sem oficina)
 let dailyMode = false, dailyShip = 'pulsar';
 const runPerk = id => dailyMode ? 0 : perkLv(id);
@@ -473,17 +616,18 @@ function todayKey() { const d = new Date(); return d.getFullYear() + '-' + Strin
 function daySeed(k) { let h = 2166136261; for (const c of k) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 /* ---------- Missões e conquistas ---------- */
 const MISSION_TYPES = {
-  kill: { t: n => `Destrói ${n} inimigos`, n: [25, 60, 120, 250] },
-  blocks: { t: n => `Destrói ${n} blocos vermelhos`, n: [30, 80, 160, 320] },
-  mines: { t: n => `Rebenta ${n} minas`, n: [8, 20, 45, 90] },
-  boss: { t: n => `Derrota ${n} boss${n > 1 ? 'es' : ''}`, n: [1, 3, 6, 12] },
-  special: { t: n => `Usa o especial ${n} vezes`, n: [3, 8, 16, 30] },
-  near: { t: n => `Faz ${n} passagens QUASE!`, n: [5, 15, 30, 60] },
-  gems: { t: n => `Apanha ${n} cristais numa partida`, n: [15, 30, 55, 90], run: true },
-  score: { t: n => `Faz ${n} pontos numa partida`, n: [150, 400, 900, 1800], run: true },
-  combo: { t: n => `Chega a um combo de ${n}`, n: [10, 20, 35, 55], run: true },
-  sector: { t: n => `Chega ao setor ${n}`, n: [2, 3, 4, 6], run: true }
+  kill: { t: n => `Destrói ${n} inimigos`, e: n => `Destroy ${n} enemies`, n: [25, 60, 120, 250] },
+  blocks: { t: n => `Destrói ${n} blocos vermelhos`, e: n => `Destroy ${n} red blocks`, n: [30, 80, 160, 320] },
+  mines: { t: n => `Rebenta ${n} minas`, e: n => `Blow up ${n} mines`, n: [8, 20, 45, 90] },
+  boss: { t: n => `Derrota ${n} boss${n > 1 ? 'es' : ''}`, e: n => `Defeat ${n} boss${n > 1 ? 'es' : ''}`, n: [1, 3, 6, 12] },
+  special: { t: n => `Usa o especial ${n} vezes`, e: n => `Use your special ${n} times`, n: [3, 8, 16, 30] },
+  near: { t: n => `Faz ${n} passagens QUASE!`, e: n => `Make ${n} CLOSE! passes`, n: [5, 15, 30, 60] },
+  gems: { t: n => `Apanha ${n} cristais numa partida`, e: n => `Grab ${n} crystals in one run`, n: [15, 30, 55, 90], run: true },
+  score: { t: n => `Faz ${n} pontos numa partida`, e: n => `Score ${n} points in one run`, n: [150, 400, 900, 1800], run: true },
+  combo: { t: n => `Chega a um combo de ${n}`, e: n => `Reach a ${n} combo`, n: [10, 20, 35, 55], run: true },
+  sector: { t: n => `Chega ao setor ${n}`, e: n => `Reach sector ${n}`, n: [2, 3, 4, 6], run: true }
 };
+const mText = (t, n) => (isEN() ? MISSION_TYPES[t].e(n) : MISSION_TYPES[t].t(n));
 const missionReward = tier => 30 + tier * 30;
 function missionTarget(m) { const T = MISSION_TYPES[m.t]; return T.n[Math.min(m.tier, 3)] * (1 + Math.max(0, m.tier - 3)); }
 function newMission() {
@@ -508,8 +652,8 @@ function mission(type, v) {
       const r = missionReward(Math.min(m.tier, 3));
       save.crystals += r; save.totals.crystals += r;
       save.mtier[type] = (save.mtier[type] || 0) + 1;
-      toast(`✔ MISSÃO: ${MISSION_TYPES[type].t(target)}`, `+${r} ◆`);
-      if (run) (run.mDone = run.mDone || []).push(`${MISSION_TYPES[type].t(target)} (+${r}◆)`);
+      toast(`✔ ${L('MISSÃO', 'MISSION')}: ${mText(type, target)}`, `+${r} ◆`);
+      if (run) (run.mDone = run.mDone || []).push(`${mText(type, target)} (+${r}◆)`);
       save.missions.splice(i, 1);
       ensureMissions();
       i--;
@@ -534,7 +678,7 @@ function unlockAch(id) {
   const a = ACHIEVEMENTS.find(x => x.id === id);
   save.ach[id] = true;
   save.crystals += a.r; save.totals.crystals += a.r;
-  toast(`🏆 CONQUISTA: ${a.name}`, `+${a.r} ◆`, true);
+  toast(`🏆 ${L('CONQUISTA', 'ACHIEVEMENT')}: ${T(a.name)}`, `+${a.r} ◆`, true);
   persist();
 }
 function checkAch() { for (const a of ACHIEVEMENTS) if (!save.ach[a.id] && a.ok()) unlockAch(a.id); }
@@ -1546,7 +1690,8 @@ function activateSpecial() {
   if (run) run.specials = (run.specials || 0) + 1;
   mission('special', 1); checkAch();
   Sfx.play('special');
-  showBanner(sp.icon + ' ' + sp.name.toUpperCase());
+  buzz(35);
+  showBanner(sp.icon + ' ' + T(sp.name).toUpperCase());
   shockRing(PLAYER_X, player.y, trailColor.getHex(), 4, 0.5);
   freeze(0.06);
   if (sp.id === 'overdrive') player.spT = 4;
@@ -1712,7 +1857,7 @@ const UPGRADES = [
 ];
 for (const u of UPGRADES) if (u.req) {
   u.cond = () => u.req.every(id => levels[id]);
-  u.desc += ` <i class="syn">${u.req.map(id => UPGRADES.find(x => x.id === id).icon).join(' + ')}</i>`;
+  u.synHtml = ` <i class="syn">${u.req.map(id => UPGRADES.find(x => x.id === id).icon).join(' + ')}</i>`;
 }
 function baseStats() {
   return { projectiles: 1, size: 1, shield: 0, fireRate: 3.2, gravity: 38, flap: 13, damage: 1, pierce: 0, explosive: 0,
@@ -1781,9 +1926,9 @@ function updateHUD(force = false) {
     ui.route.classList.toggle('hidden', inBoss);
     routeSegs.forEach((el, i) => { el.classList.toggle('on', i < prog); el.classList.toggle('now', i === prog); });
     routeMarks.forEach((el, k) => el.classList.toggle('on', prog >= (k + 1) * UPGRADE_EVERY));
-    ui.wave.textContent = 'SETOR ' + (bossCount + 1) + ' · ONDA ' + waveNum();
+    ui.wave.textContent = L('SETOR ', 'SECTOR ') + (bossCount + 1) + L(' · ONDA ', ' · WAVE ') + waveNum();
     const toUp = UPGRADE_EVERY - (prog % UPGRADE_EVERY), bossNext = prog >= BOSS_EVERY - UPGRADE_EVERY;
-    ui.rNext.textContent = bossNext ? '☠ BOSS EM ' + (BOSS_EVERY - prog) : '▲ UPGRADE EM ' + toUp;
+    ui.rNext.textContent = bossNext ? L('☠ BOSS EM ', '☠ BOSS IN ') + (BOSS_EVERY - prog) : L('▲ UPGRADE EM ', '▲ UPGRADE IN ') + toUp;
     ui.rNext.classList.toggle('boss', bossNext);
   }
   const spk = Math.floor(player.charge) + '|' + (player.spT > 0 ? Math.ceil(player.spT * 10) : 0);
@@ -1831,7 +1976,7 @@ function floatText(x, y, text, cls = '', life = 0.9) {
   if (floats.length > 30) { const f = floats.shift(); f.el.remove(); }
   const el = document.createElement('div');
   el.className = 'ft ' + cls;
-  el.textContent = text;
+  el.textContent = T(text);
   ui.floats.appendChild(el);
   floats.push({ el, x, y, life, max: life });
 }
@@ -1854,6 +1999,7 @@ function freeze(t) { hitStop = Math.max(hitStop, t); }
 // Números de dano agregados por alvo (mostrados ×10 para serem mais legíveis)
 function dmgNum(t, x, y, dmg) {
   const crit = lastCrit; lastCrit = false;
+  if (!save.settings.dmgNums) return;
   t.dn = (t.dn || 0) + dmg;
   if (crit || !t.dnT || time - t.dnT > 0.14) {
     floatText(x + rand(-0.35, 0.35), y + 0.6 + rand(0, 0.4), String(Math.max(1, Math.round(t.dn * 10))), crit ? 'crit' : 'dmg', crit ? 0.7 : 0.45);
@@ -1914,7 +2060,7 @@ function startGame(daily) {
   lastShown = {};
   updateBuffs();
   updateHUD(true);
-  showBanner(dailyMode ? `DESAFIO DIÁRIO<small>NAVE DO DIA: ${runShip().name.toUpperCase()}</small>` : 'ONDA 1');
+  showBanner(dailyMode ? L(`DESAFIO DIÁRIO<small>NAVE DO DIA: ${runShip().name.toUpperCase()}</small>`, `DAILY CHALLENGE<small>SHIP OF THE DAY: ${runShip().name.toUpperCase()}</small>`) : L('ONDA 1', 'WAVE 1'));
   Music.setIntensity(1);
   run.mDone = [];
   setBiome(0);
@@ -1950,9 +2096,11 @@ function refreshMenu() {
   $('menuGems').textContent = save.crystals;
   $('menuShip').textContent = shipById(save.ship).name;
   const di = dailyInfo();
-  $('dailyInfo').textContent = `Nave do dia: ${shipById(SHIPS[daySeed(di.date + 's') % SHIPS.length].id).name} · Recorde hoje: ${di.best}${di.runs ? '' : ' · 1ª partida +25◆'}`;
+  const dsn = shipById(SHIPS[daySeed(di.date + 's') % SHIPS.length].id).name;
+  $('dailyInfo').textContent = L(`Nave do dia: ${dsn} · Recorde hoje: ${di.best}${di.runs ? '' : ' · 1ª partida +25◆'}`, `Ship of the day: ${dsn} · Today's best: ${di.best}${di.runs ? '' : ' · first run +25◆'}`);
   const t = save.totals;
-  $('menuStats').textContent = t.runs ? `Partidas: ${t.runs} · Bosses derrotados: ${t.bosses} · Melhor onda: ${t.bestWave} · Cristais ganhos: ${t.crystals}` : '';
+  $('menuStats').textContent = t.runs ? L(`Partidas: ${t.runs} · Bosses derrotados: ${t.bosses} · Melhor onda: ${t.bestWave} · Cristais ganhos: ${t.crystals}`,
+    `Runs: ${t.runs} · Bosses defeated: ${t.bosses} · Best wave: ${t.bestWave} · Crystals earned: ${t.crystals}`) : '';
   $('hangarBadge').classList.toggle('hidden', !canAffordSomething());
   $('tgSound').classList.toggle('on', save.settings.sound);
   $('tgMusic').classList.toggle('on', save.settings.music);
@@ -2030,6 +2178,7 @@ function die() {
   for (const d of supportDrones) d.visible = false;
   screenFlash('red', 1);
   addShake(1);
+  buzz([80, 40, 160]);
   Sfx.play('death');
   Music.duck(true);
   endRun();
@@ -2041,16 +2190,16 @@ function showGameOver() {
   const e = endRun();
   $('goScore').textContent = score;
   $('goNew').classList.toggle('hidden', !(run.newRecord && score > 0));
-  $('goBest').textContent = dailyMode ? `RECORDE DO DIA: ${dailyInfo().best}` + (run.dailyRecord && score > 0 ? ' ★' : '') : 'RECORDE: ' + save.best;
-  $('goMissions').innerHTML = (run.mDone && run.mDone.length) ? '<b>MISSÕES COMPLETAS</b>' + run.mDone.map(t => `<div>✔ ${t}</div>`).join('') : '';
+  $('goBest').textContent = dailyMode ? L('RECORDE DO DIA: ', "TODAY'S BEST: ") + dailyInfo().best + (run.dailyRecord && score > 0 ? ' ★' : '') : L('RECORDE: ', 'BEST: ') + save.best;
+  $('goMissions').innerHTML = (run.mDone && run.mDone.length) ? `<b>${T('MISSÕES COMPLETAS')}</b>` + run.mDone.map(t => `<div>✔ ${t}</div>`).join('') : '';
   $('stObs').textContent = passedCount;
   $('stEnemies').textContent = kills.enemies;
   $('stBlocks').textContent = kills.blocks;
   $('stBosses').textContent = run.bosses;
   $('stWave').textContent = waveNum();
   $('goEarn').innerHTML = `<div class="tot">+${e.total} <i>◆</i></div>
-    <div class="br">Recolhidos ${e.gems} · Bónus de pontos ${e.scoreBonus}${e.greed > 1 ? ' · Ganância ×' + e.greed.toFixed(2) : ''}${e.dailyBonus ? ' · Diário +' + e.dailyBonus : ''}</div>
-    <div class="br">Total: <b style="color:#fff">${save.crystals} ◆</b>${canAffordSomething() ? ' · <span style="color:var(--gold)">Tens cristais para gastar no Hangar!</span>' : ''}</div>`;
+    <div class="br">${L('Recolhidos', 'Collected')} ${e.gems} · ${L('Bónus de pontos', 'Score bonus')} ${e.scoreBonus}${e.greed > 1 ? ' · ' + T('Ganância') + ' ×' + e.greed.toFixed(2) : ''}${e.dailyBonus ? L(' · Diário +', ' · Daily +') + e.dailyBonus : ''}</div>
+    <div class="br">Total: <b style="color:#fff">${save.crystals} ◆</b>${canAffordSomething() ? ' · <span style="color:var(--gold)">' + L('Tens cristais para gastar no Hangar!', 'You have crystals to spend in the Hangar!') + '</span>' : ''}</div>`;
   $('goBuffs').innerHTML = buffChipsHTML();
   ui.hud.classList.add('hidden');
   showOverlay(ui.over, true);
@@ -2070,6 +2219,7 @@ function hitPlayer() {
     floatText(PLAYER_X, player.y + 1.2, 'ESCUDO!', 'blue');
     freeze(0.09);
     run.hurt = true;
+    buzz(60);
     if (stats.bulwark) { areaDamage(PLAYER_X, player.y, 4.5, Math.max(3, stats.damage * 6)); shockRing(PLAYER_X, player.y, 0x66ffcc, 6, 0.6); }
     screenFlash('blue', 0.8);
     addShake(0.5);
@@ -2125,16 +2275,16 @@ function renderCards() {
     const card = document.createElement('button');
     card.className = 'card r-' + u.rarity;
     card.style.animationDelay = (i * 0.08) + 's';
-    const lvlTxt = u.id === 'shield' ? `Escudos: ${stats.shield} → ${stats.shield + 1}` : (u.max > 1 ? `Nível ${lv} → ${lv + 1} / ${u.max}` : 'Único');
-    card.innerHTML = `<div class="key">${i + 1}</div><div class="rarity">${RARITY[u.rarity].label}</div>
-      <div class="icon">${u.icon}</div><div class="name">${u.name}</div><div class="desc">${u.desc}</div><div class="lvl">${lvlTxt}</div>`;
+    const lvlTxt = u.id === 'shield' ? `${L('Escudos', 'Shields')}: ${stats.shield} → ${stats.shield + 1}` : (u.max > 1 ? `${L('Nível', 'Level')} ${lv} → ${lv + 1} / ${u.max}` : L('Único', 'Unique'));
+    card.innerHTML = `<div class="key">${i + 1}</div><div class="rarity">${T(RARITY[u.rarity].label)}</div>
+      <div class="icon">${u.icon}</div><div class="name">${T(u.name)}</div><div class="desc">${T(u.desc)}${u.synHtml || ''}</div><div class="lvl">${lvlTxt}</div>`;
     card.addEventListener('click', e => { e.stopPropagation(); chooseUpgrade(i); });
     ui.cards.appendChild(card);
   });
   const rr = $('btnReroll');
   rr.classList.toggle('hidden', !(run.rerolls > 0));
-  rr.innerHTML = `⟳ TROCAR CARTAS (${run.rerolls}) <small>Q</small>`;
-  $('upHint').textContent = `TECLAS ${choices.map((_, i) => i + 1).join(' · ')} OU CLIQUE`;
+  rr.innerHTML = `${L('⟳ TROCAR CARTAS', '⟳ REROLL CARDS')} (${run.rerolls}) <small>Q</small>`;
+  $('upHint').textContent = L(`TECLAS ${choices.map((_, i) => i + 1).join(' · ')} OU CLIQUE`, `KEYS ${choices.map((_, i) => i + 1).join(' · ')} OR CLICK`);
 }
 function openUpgradeMenu(reward = false) {
   choices = pickUpgrades(3 + runPerk('choice'), reward);
@@ -2142,8 +2292,8 @@ function openUpgradeMenu(reward = false) {
   upgradeIsReward = reward;
   state = 'upgrade';
   upgradeOpenedAt = performance.now();
-  $('upTitle').textContent = reward ? 'RECOMPENSA DO BOSS' : 'ESCOLHE UM UPGRADE';
-  $('upSub').textContent = reward ? 'BOSS DERROTADO · SÓ CARTAS RARAS E ÉPICAS' : `ONDA ${waveNum() - 1} CONCLUÍDA`;
+  $('upTitle').textContent = T(reward ? 'RECOMPENSA DO BOSS' : 'ESCOLHE UM UPGRADE');
+  $('upSub').textContent = reward ? T('BOSS DERROTADO · SÓ CARTAS RARAS E ÉPICAS') : L(`ONDA ${waveNum() - 1} CONCLUÍDA`, `WAVE ${waveNum() - 1} CLEARED`);
   renderCards();
   showOverlay(ui.upgrade, true);
   Sfx.play('upgrade');
@@ -2168,11 +2318,11 @@ function chooseUpgrade(i) {
   timeRamp = 0.8;
   player.vy = Math.max(player.vy, 2);
   Sfx.play('pick');
-  floatText(PLAYER_X, player.y + 1.4, u.name.toUpperCase(), 'gold');
+  floatText(PLAYER_X, player.y + 1.4, T(u.name).toUpperCase(), 'gold');
   shockRing(PLAYER_X, player.y, 0xffc23d, 3, 0.6);
   Music.duck(false);
   if (upgradeIsReward) resumeAfterBoss();
-  else showBanner('ONDA ' + waveNum());
+  else showBanner(L('ONDA ', 'WAVE ') + waveNum());
   if (u.req) checkAch();
   updateBuffs();
   updateHUD(true);
@@ -2275,8 +2425,8 @@ function startBoss() {
   });
   built.g.position.set(boss.x, 0, 0);
   phase = 'boss';
-  $('bossName').textContent = type.name + (tier ? ' ' + 'Ω'.repeat(tier) : '');
-  $('bossTitle').textContent = type.title;
+  $('bossName').textContent = T(type.name) + (tier ? ' ' + 'Ω'.repeat(tier) : '');
+  $('bossTitle').textContent = T(type.title);
   ui.bossFill.style.width = '100%'; ui.bossGhost.style.width = '100%';
   ui.bossBar.classList.remove('hidden');
   updateHUD(true);
@@ -2468,7 +2618,7 @@ function damageBoss(dmg, x, y) {
     boss.patternTimer = 1.0;
     for (const m of boss.flashMats) m.emissive.lerp(new THREE.Color(0xff2040), 0.5);
     explode(boss.x, boss.y, boss.type.color, 1.6, 0xffffff);
-    showBanner('FASE 2', true);
+    showBanner(T('FASE 2'), true);
     freeze(0.15);
     Sfx.play('phase2');
     screenFlash('red', 0.6);
@@ -2485,6 +2635,7 @@ function killBoss() {
   slowMo = 1.4;
   freeze(0.22);
   mission('boss', 1);
+  buzz([50, 30, 50, 30, 120]);
   if (run && bossCount === 0 && !run.hurt) run.cleanBoss = true;
   player.safe = 4;
   Sfx.play('bossdie');
@@ -2506,7 +2657,7 @@ function resumeAfterBoss() {
   mission('sector', bossCount + 1); checkAch();
   setBiome(bossCount);
   Music.setIntensity(1);
-  showBanner(`SETOR ${bossCount + 1}<small>${BIOMES[biomeIdx].name.toUpperCase()}</small>`);
+  showBanner(`${L('SETOR', 'SECTOR')} ${bossCount + 1}<small>${T(BIOMES[biomeIdx].name).toUpperCase()}</small>`);
   updateHUD(true);
 }
 
@@ -2818,7 +2969,7 @@ function updateObstacles(dt) {
       if (passedCount === nextBossAt) {
         phase = 'bossWarn';
         phaseTimer = 2.4;
-        showBanner(`⚠ ALERTA ⚠<small>${BOSS_TYPES[bossCount % BOSS_TYPES.length].name} APROXIMA-SE</small>`, true);
+        showBanner(L(`⚠ ALERTA ⚠<small>${BOSS_TYPES[bossCount % BOSS_TYPES.length].name} APROXIMA-SE</small>`, `⚠ WARNING ⚠<small>${T(BOSS_TYPES[bossCount % BOSS_TYPES.length].name)} APPROACHING</small>`), true);
         Sfx.play('alarm');
         Music.setIntensity(2);
         updateHUD(true);
@@ -3124,12 +3275,12 @@ function renderHangar() {
   grid.classList.toggle('mGrid', hangarTab === 'missions');
   if (hangarTab === 'missions') {
     ensureMissions();
-    grid.innerHTML = '<div class="mHead">MISSÕES ATIVAS</div>' + save.missions.map(m => {
+    grid.innerHTML = `<div class="mHead">${T('MISSÕES ATIVAS')}</div>` + save.missions.map(m => {
       const tg = missionTarget(m), pc = Math.min(100, m.p / tg * 100);
-      return `<div class="mission"><div class="mt">${MISSION_TYPES[m.t].t(tg)}</div><div class="mbar"><i style="width:${pc}%"></i></div>
+      return `<div class="mission"><div class="mt">${mText(m.t, tg)}</div><div class="mbar"><i style="width:${pc}%"></i></div>
         <div class="mp">${Math.min(m.p, tg)} / ${tg}</div><div class="mr">+${missionReward(Math.min(m.tier, 3))} ◆</div></div>`;
-    }).join('') + `<div class="mHead">CONQUISTAS ${ACHIEVEMENTS.filter(a => save.ach[a.id]).length} / ${ACHIEVEMENTS.length}</div>` +
-      ACHIEVEMENTS.map(a => `<div class="ach${save.ach[a.id] ? ' on' : ''}"><div class="ai">${a.icon}</div><div><b>${a.name}</b><span>${a.desc}</span></div><em>${save.ach[a.id] ? '✔' : '+' + a.r + ' ◆'}</em></div>`).join('');
+    }).join('') + `<div class="mHead">${L('CONQUISTAS', 'ACHIEVEMENTS')} ${ACHIEVEMENTS.filter(a => save.ach[a.id]).length} / ${ACHIEVEMENTS.length}</div>` +
+      ACHIEVEMENTS.map(a => `<div class="ach${save.ach[a.id] ? ' on' : ''}"><div class="ai">${a.icon}</div><div><b>${T(a.name)}</b><span>${T(a.desc)}</span></div><em>${save.ach[a.id] ? '✔' : '+' + a.r + ' ◆'}</em></div>`).join('');
     return;
   }
   if (hangarTab === 'ships') {
@@ -3139,7 +3290,7 @@ function renderHangar() {
       el.className = 'item' + (sel ? ' sel' : '') + (owned ? '' : ' locked');
       const th = shipThumb(sh.id);
       const col = shipColors(sh);
-      el.innerHTML = (th ? `<img class="thumb" src="${th}" alt="" style="--c1:${hexCss(col.color)}">` : `<div class="swatch" style="--c1:${hexCss(col.color)};--c2:${hexCss(col.accent)}"></div>`) + `<div class="iname">${sh.name}</div><div class="idesc">${sh.desc}</div><div class="spDesc"><b>${sh.sp.icon} ${sh.sp.name}</b> ${sh.sp.desc}</div>`;
+      el.innerHTML = (th ? `<img class="thumb" src="${th}" alt="" style="--c1:${hexCss(col.color)}">` : `<div class="swatch" style="--c1:${hexCss(col.color)};--c2:${hexCss(col.accent)}"></div>`) + `<div class="iname">${sh.name}</div><div class="idesc">${T(sh.desc)}</div><div class="spDesc"><b>${sh.sp.icon} ${T(sh.sp.name)}</b> ${T(sh.sp.desc)}</div>`;
       if (owned) {
         const row = document.createElement('div');
         row.className = 'skins';
@@ -3149,7 +3300,7 @@ function renderHangar() {
           const d = document.createElement('button');
           d.className = 'skinDot' + (k === cur ? ' on' : '') + (has ? '' : ' lock');
           d.style.setProperty('--c1', hexCss(c.color)); d.style.setProperty('--c2', hexCss(c.accent));
-          d.title = sk.name + (has ? '' : ` · ◆ ${sk.cost}`);
+          d.title = T(sk.name) + (has ? '' : ` · ◆ ${sk.cost}`);
           d.innerHTML = has ? '' : '<i>◆' + sk.cost + '</i>';
           d.addEventListener('pointerdown', e => e.stopPropagation());
           d.addEventListener('click', e => {
@@ -3166,11 +3317,11 @@ function renderHangar() {
         });
         el.appendChild(row);
       }
-      if (sel) el.appendChild(mkBtn('✔ SELECIONADA', 'selBtn', true));
-      else if (owned) el.appendChild(mkBtn('SELECIONAR', 'selBtn', false, () => { save.ship = sh.id; persist(); goMenuLook(); renderHangar(); Sfx.play('pick'); }));
+      if (sel) el.appendChild(mkBtn(T('✔ SELECIONADA'), 'selBtn', true));
+      else if (owned) el.appendChild(mkBtn(T('SELECIONAR'), 'selBtn', false, () => { save.ship = sh.id; persist(); goMenuLook(); renderHangar(); Sfx.play('pick'); }));
       else {
         const can = save.crystals >= sh.cost;
-        el.appendChild(mkBtn(`◆ ${sh.cost} · COMPRAR`, can ? '' : 'cant', !can, () => {
+        el.appendChild(mkBtn(`◆ ${sh.cost} · ${L('COMPRAR', 'BUY')}`, can ? '' : 'cant', !can, () => {
           if (save.crystals < sh.cost) return Sfx.play('deny');
           save.crystals -= sh.cost; save.ships[sh.id] = true; save.ship = sh.id; persist();
           goMenuLook(); renderHangar(); Sfx.play('buy');
@@ -3183,12 +3334,12 @@ function renderHangar() {
       const lv = perkLv(p.id), maxed = lv >= p.costs.length, cost = p.costs[lv];
       const el = document.createElement('div');
       el.className = 'item';
-      el.innerHTML = `<div class="pIcon">${p.icon}</div><div class="iname">${p.name}</div><div class="idesc">${p.desc}</div>
+      el.innerHTML = `<div class="pIcon">${p.icon}</div><div class="iname">${T(p.name)}</div><div class="idesc">${T(p.desc)}</div>
         <div class="lvPips">${p.costs.map((_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div>`;
-      if (maxed) el.appendChild(mkBtn('MÁXIMO', 'selBtn', true));
+      if (maxed) el.appendChild(mkBtn(T('MÁXIMO'), 'selBtn', true));
       else {
         const can = save.crystals >= cost;
-        el.appendChild(mkBtn(`◆ ${cost} · NÍVEL ${lv + 1}`, can ? '' : 'cant', !can, () => {
+        el.appendChild(mkBtn(`◆ ${cost} · ${L('NÍVEL', 'LEVEL')} ${lv + 1}`, can ? '' : 'cant', !can, () => {
           if (save.crystals < cost) return Sfx.play('deny');
           save.crystals -= cost; save.perks[p.id] = lv + 1; persist(); renderHangar(); Sfx.play('buy');
         }));
@@ -3229,6 +3380,7 @@ window.addEventListener('keydown', e => {
   else if (k === 'KeyR') { if (state !== 'menu') startGame(); }
   else if (k === 'KeyD') { if ((state === 'menu' && !hangarOpen) || state === 'dead') startGame(true); }
   else if (k === 'KeyP' || k === 'Escape') {
+    if (closeSettings()) return;
     if (hangarOpen) closeHangar();
     else if (state === 'playing' || state === 'paused') togglePause();
   }
@@ -3250,7 +3402,38 @@ function toggleMusic() {
   Music.setEnabled(save.settings.music);
   syncSoundButtons();
 }
+let settingsFrom = null;
+function openSettings() {
+  settingsFrom = [ui.menu, ui.pause].find(el => el.classList.contains('show')) || null;
+  if (settingsFrom) showOverlay(settingsFrom, false);
+  showOverlay($('settings'), true);
+  syncSoundButtons();
+}
+function closeSettings() {
+  if (!$('settings').classList.contains('show')) return false;
+  showOverlay($('settings'), false);
+  if (settingsFrom) { if (settingsFrom === ui.menu) refreshMenu(); showOverlay(settingsFrom, true); }
+  return true;
+}
+function toggleSetting(k) {
+  save.settings[k] = !save.settings[k]; persist(); syncSoundButtons();
+  if (k === 'vibrate') buzz(40);
+}
+function applyLang() {
+  translateDOM();
+  syncSoundButtons();
+  refreshMenu();
+  if (hangarOpen) renderHangar();
+  updateBuffs();
+  lastShown = {};
+  if (run) updateHUD(true);
+}
 function syncSoundButtons() {
+  $('tgVib').classList.toggle('on', save.settings.vibrate);
+  $('tgDmg').classList.toggle('on', save.settings.dmgNums);
+  $('tgLeft').classList.toggle('on', save.settings.lefty);
+  $('tgLang').textContent = isEN() ? '🌐 English' : '🌐 Português';
+  document.body.classList.toggle('lefty', save.settings.lefty);
   $('btnMute').textContent = save.settings.sound ? '🔊' : '🔇';
   $('btnMusic').classList.toggle('off', !save.settings.music);
   $('tgSound').classList.toggle('on', save.settings.sound);
@@ -3284,7 +3467,14 @@ bindBtn('tabPerks', () => { hangarTab = 'perks'; renderHangar(); });
 bindBtn('tabMissions', () => { hangarTab = 'missions'; renderHangar(); });
 bindBtn('tgSound', toggleSound);
 bindBtn('tgMusic', toggleMusic);
-bindBtn('tgFx', () => { save.settings.reduceFx = !save.settings.reduceFx; persist(); syncSoundButtons(); });
+bindBtn('tgFx', () => toggleSetting('reduceFx'));
+bindBtn('tgVib', () => toggleSetting('vibrate'));
+bindBtn('tgDmg', () => toggleSetting('dmgNums'));
+bindBtn('tgLeft', () => toggleSetting('lefty'));
+bindBtn('tgLang', () => { save.settings.lang = isEN() ? 'pt' : 'en'; persist(); applyLang(); });
+bindBtn('btnSettings', openSettings);
+bindBtn('btnPauseSettings', openSettings);
+bindBtn('btnSettingsBack', closeSettings);
 
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing') togglePause(); });
 
@@ -3311,9 +3501,13 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
+setBiome(0, true);
 goMenuLook();
+translateDOM();
 refreshMenu();
 syncSoundButtons();
+// Instalação como app (PWA) quando servido por http(s)
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 frame();
 
 if (/[?&]debug/.test(location.search)) {
