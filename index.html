@@ -238,6 +238,16 @@
   .item.locked .thumb{filter:grayscale(.35) brightness(.85) drop-shadow(0 0 6px rgba(255,255,255,.2))}
   .spDesc{font-size:13px;line-height:1.2;color:#ffe2b0;background:rgba(255,194,61,.08);border:1px solid rgba(255,194,61,.3);border-radius:8px;padding:4px 6px}
   .spDesc b{color:var(--gold);font-family:var(--orb);font-size:11px;letter-spacing:1px;display:block}
+  .skins{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+  .skinDot{position:relative;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;
+    background:linear-gradient(135deg,var(--c1) 50%,var(--c2) 50%);transition:transform .1s}
+  .skinDot:hover{transform:scale(1.2)}
+  .skinDot.on{border-color:#fff;box-shadow:0 0 10px var(--c1)}
+  .skinDot.lock{opacity:.45;filter:saturate(.6)}
+  .skinDot.lock:hover{opacity:1}
+  .skinDot i{display:none;position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;font-family:var(--orb);
+    background:#000;padding:2px 5px;border-radius:5px;color:var(--gem);white-space:nowrap}
+  .skinDot:hover i{display:block}
   .pIcon{font-size:32px;line-height:1.2;color:var(--gem);text-shadow:0 0 14px var(--gem)}
   .iname{font-family:var(--orb);font-weight:700;font-size:16px;letter-spacing:1px}
   .idesc{font-size:14px;color:#c3cde4;line-height:1.25;flex:1}
@@ -431,7 +441,7 @@ const hexCss = c => '#' + c.toString(16).padStart(6, '0');
 function defaultSave() {
   return { crystals: 0, best: 0, ships: { pulsar: true }, ship: 'pulsar', perks: {},
     totals: { runs: 0, bosses: 0, crystals: 0, bestWave: 1 }, settings: { sound: true, music: true, reduceFx: false },
-    daily: null, missions: [], mtier: {}, ach: {}, counters: {} };
+    daily: null, missions: [], mtier: {}, ach: {}, counters: {}, skins: {}, skin: {} };
 }
 function loadSave() {
   const d = defaultSave();
@@ -444,7 +454,8 @@ function loadSave() {
         totals: Object.assign(d.totals, s.totals || {}),
         settings: Object.assign(d.settings, s.settings || {}),
         mtier: Object.assign({}, s.mtier || {}), ach: Object.assign({}, s.ach || {}), counters: Object.assign({}, s.counters || {}),
-        missions: Array.isArray(s.missions) ? s.missions : []
+        missions: Array.isArray(s.missions) ? s.missions : [],
+        skins: Object.assign({}, s.skins || {}), skin: Object.assign({}, s.skin || {})
       });
     }
     d.best = parseInt(localStorage.getItem('neonFlapRoguelikeRecord') || '0', 10) || 0; // migra recorde antigo
@@ -606,15 +617,15 @@ const gridBaseColor = new THREE.Color(0x8a2be2), gridBossColor = new THREE.Color
 }
 
 const sunMat = new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 }, uBoss: { value: 0 } },
+  uniforms: { uTime: { value: 0 }, uBoss: { value: 0 }, uTop: { value: new THREE.Color(1.0, 0.82, 0.25) }, uBot: { value: new THREE.Color(1.0, 0.08, 0.55) } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
   fragmentShader: `
-    varying vec2 vUv; uniform float uTime; uniform float uBoss;
+    varying vec2 vUv; uniform float uTime; uniform float uBoss; uniform vec3 uTop; uniform vec3 uBot;
     void main(){
       vec2 p = vUv - 0.5; if(length(p) > 0.5) discard;
       float y = vUv.y;
-      vec3 top = mix(vec3(1.0, 0.82, 0.25), vec3(1.0, 0.35, 0.2), uBoss);
-      vec3 bot = mix(vec3(1.0, 0.08, 0.55), vec3(0.8, 0.0, 0.1), uBoss);
+      vec3 top = mix(uTop, vec3(1.0, 0.35, 0.2), uBoss);
+      vec3 bot = mix(uBot, vec3(0.8, 0.0, 0.1), uBoss);
       vec3 col = mix(bot, top, smoothstep(0.05, 0.95, y));
       if (y < 0.55) {
         float s = fract(y * 15.0 + uTime * (0.12 + uBoss * 0.3));
@@ -641,10 +652,35 @@ starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
 scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xd8e8ff, size: 0.9, sizeAttenuation: true, fog: false, transparent: true, opacity: 0.85 })));
 
 const towers = [];
+// Biomas: mudam depois de cada boss (céu, sol, grelha, prédios e tom da música)
+const BIOMES = [
+  { name: 'Grelha Neon', top: [1, 0.82, 0.25], bot: [1, 0.08, 0.55], grid: 0x8a2be2, bg: 0x05010d, edges: [0x7a2bff, 0xff2bd6, 0x00b7ff], key: 0 },
+  { name: 'Oceano Digital', top: [0.35, 1, 0.95], bot: [0.0, 0.35, 1], grid: 0x0090ff, bg: 0x010814, edges: [0x00e5ff, 0x2bffb0, 0x3060ff], key: 3 },
+  { name: 'Deserto Solar', top: [1, 0.95, 0.5], bot: [1, 0.3, 0.04], grid: 0xff6a1a, bg: 0x0d0503, edges: [0xff7a1a, 0xffc23d, 0xff3d6a], key: -2 },
+  { name: 'Vazio Esmeralda', top: [0.65, 1, 0.45], bot: [0.02, 0.55, 0.32], grid: 0x22d070, bg: 0x020c07, edges: [0x39ff88, 0x00ffd0, 0xb0ff3d], key: 5 },
+  { name: 'Tempestade Rubi', top: [1, 0.55, 0.75], bot: [0.6, 0.0, 0.3], grid: 0xff2b5a, bg: 0x0c0108, edges: [0xff2b5a, 0xff7ad0, 0xa02bff], key: 1 }
+];
+const towerEdgeMats = BIOMES[0].edges.map((c, i) => new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: i ? 0.55 : 0.7 }));
+let biomeIdx = 0;
+const bT = { top: new THREE.Color(), bot: new THREE.Color(), grid: new THREE.Color(), bg: new THREE.Color(), edges: [new THREE.Color(), new THREE.Color(), new THREE.Color()] };
+function setBiome(i, instant) {
+  biomeIdx = i % BIOMES.length;
+  const b = BIOMES[biomeIdx];
+  bT.top.setRGB(...b.top); bT.bot.setRGB(...b.bot); bT.grid.set(b.grid); bT.bg.set(b.bg);
+  b.edges.forEach((c, k) => bT.edges[k].set(c));
+  Music.key = b.key;
+  if (instant) blendBiome(1);
+}
+function blendBiome(k) {
+  sunMat.uniforms.uTop.value.lerp(bT.top, k); sunMat.uniforms.uBot.value.lerp(bT.bot, k);
+  gridBaseColor.lerp(bT.grid, k);
+  scene.background.lerp(bT.bg, k); scene.fog.color.copy(scene.background);
+  towerEdgeMats.forEach((m, j) => m.color.lerp(bT.edges[j], k));
+}
 {
   const tGeo = new THREE.BoxGeometry(1, 1, 1), tEdges = new THREE.EdgesGeometry(tGeo);
   const tMat = new THREE.MeshStandardMaterial({ color: 0x120a2c, emissive: 0x07031a, roughness: 0.7, metalness: 0.4 });
-  const eMats = [0x7a2bff, 0xff2bd6, 0x00b7ff].map((c, i) => new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: i ? 0.55 : 0.7 }));
+  const eMats = towerEdgeMats;
   for (let i = 0; i < 46; i++) {
     const w = rand(2, 6), h = rand(6, 36), d = rand(2, 6);
     const m = new THREE.Mesh(tGeo, tMat);
@@ -935,7 +971,7 @@ const Sfx = {
 const PROG = [{ r: 45, t: [0, 3, 7, 12, 15, 12, 7, 3] }, { r: 41, t: [0, 4, 7, 12, 16, 12, 7, 4] }, { r: 48, t: [0, 4, 7, 12, 16, 12, 7, 4] }, { r: 43, t: [0, 4, 7, 12, 14, 12, 7, 4] }];
 const BOSS_PROG = [{ r: 38, t: [0, 3, 7, 12, 15, 12, 10, 7] }, { r: 46, t: [0, 4, 7, 12, 16, 12, 7, 4] }, { r: 41, t: [0, 4, 7, 12, 16, 12, 7, 4] }, { r: 45, t: [0, 4, 7, 10, 13, 12, 10, 4] }];
 const Music = {
-  timer: null, step: 0, next: 0, intensity: 0, tempo: 100,
+  timer: null, step: 0, next: 0, intensity: 0, tempo: 100, key: 0,
   start() {
     if (!Sfx.ctx || this.timer) return;
     this.next = Sfx.ctx.currentTime + 0.1;
@@ -953,7 +989,7 @@ const Music = {
   },
   play(s, t) {
     const out = Sfx.musicGain, bar = Math.floor(s / 16), st = s % 16;
-    const ch = (this.intensity >= 2 ? BOSS_PROG : PROG)[bar];
+    const ch0 = (this.intensity >= 2 ? BOSS_PROG : PROG)[bar], ch = { r: ch0.r + this.key, t: ch0.t };
     const I = this.intensity;
     if (st % 2 === 0) Sfx.synth('sawtooth', mtof(ch.r + (st % 4 === 2 ? 12 : 0)), t, 0.2, I ? 0.1 : 0.07, 380 + I * 380 + (st % 4 === 0 ? 300 : 0), out);
     if (I >= 1) {
@@ -1002,6 +1038,18 @@ const PERKS = [
   { id: 'choice', name: 'Quarta Opção', desc: 'Os menus de upgrade mostram 4 cartas.', icon: '▦', costs: [600] }
 ];
 const shipById = id => SHIPS.find(s => s.id === id) || SHIPS[0];
+const SKINS = [
+  { name: 'Original', cost: 0 },
+  { name: 'Ouro', color: 0xffc23d, accent: 0xff5a2a, cost: 120 },
+  { name: 'Ártico', color: 0xbff6ff, accent: 0x3d7bff, cost: 120 },
+  { name: 'Tóxico', color: 0x7dff3d, accent: 0xc23dff, cost: 150 },
+  { name: 'Sombra', color: 0xa07bff, accent: 0xff2b5a, cost: 180 },
+  { name: 'Coral', color: 0xff6a8a, accent: 0x2bffd0, cost: 180 }
+];
+function shipColors(sh) {
+  const k = (save.skin || {})[sh.id] || 0;
+  return k ? SKINS[k] : sh;
+}
 
 /* ---------- Modelos de naves (perfis extrudidos low-poly + contornos neon) ---------- */
 function shapeOf(pts) { const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]); s.closePath(); return s; }
@@ -1133,7 +1181,8 @@ function setShipMatColors(mats, color, accent) {
 const thumbCache = {};
 let thumbKit = null;
 function shipThumb(id) {
-  if (thumbCache[id]) return thumbCache[id];
+  const ck = id + '_' + ((save.skin || {})[id] || 0);
+  if (thumbCache[ck] !== undefined) return thumbCache[ck];
   try {
     if (!thumbKit) {
       const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -1146,18 +1195,18 @@ function shipThumb(id) {
       cam.position.set(1.0, 1.55, 3.35); cam.lookAt(-0.05, -0.05, 0);
       thumbKit = { r, sc, cam };
     }
-    const sh = shipById(id);
-    const mats = shipMats(sh.color, sh.accent);
+    const sh = shipById(id), col = shipColors(sh);
+    const mats = shipMats(col.color, col.accent);
     const m = buildModel(getDesign('s', id), mats);
     m.group.rotation.y = -0.35;
     animateModel(m, 0.3, 0.6);
     thumbKit.sc.add(m.group);
     thumbKit.r.render(thumbKit.sc, thumbKit.cam);
-    thumbCache[id] = thumbKit.r.domElement.toDataURL();
+    thumbCache[ck] = thumbKit.r.domElement.toDataURL();
     thumbKit.sc.remove(m.group);
     Object.values(mats).forEach(x => x.dispose());
-  } catch (err) { thumbCache[id] = ''; }
-  return thumbCache[id];
+  } catch (err) { thumbCache[ck] = ''; }
+  return thumbCache[ck];
 }
 
 /* =====================================================================
@@ -1215,7 +1264,8 @@ function droneWorldPos(i) {
 const trailColor = new THREE.Color(0x00e5ff), trailAccent = new THREE.Color(0xff2bd6);
 function applyShipLook() {
   const sh = runShip();
-  const c = new THREE.Color(sh.color), a = new THREE.Color(sh.accent);
+  const col = shipColors(sh);
+  const c = new THREE.Color(col.color), a = new THREE.Color(col.accent);
   if (playerModelId !== sh.id) {
     if (playerModel) bankRoot.remove(playerModel.group);
     playerModel = buildModel(getDesign('s', sh.id), pMats);
@@ -1223,7 +1273,7 @@ function applyShipLook() {
     bankRoot.add(playerModel.group);
     playerModelId = sh.id;
   }
-  setShipMatColors(pMats, sh.color, sh.accent);
+  setShipMatColors(pMats, col.color, col.accent);
   playerLight.color.copy(c);
   trailColor.copy(c); trailAccent.copy(a);
 }
@@ -1867,6 +1917,7 @@ function startGame(daily) {
   showBanner(dailyMode ? `DESAFIO DIÁRIO<small>NAVE DO DIA: ${runShip().name.toUpperCase()}</small>` : 'ONDA 1');
   Music.setIntensity(1);
   run.mDone = [];
+  setBiome(0);
   Music.duck(false);
   blurActive();
 }
@@ -1874,6 +1925,7 @@ function startGame(daily) {
 function goMenu() {
   if (run && !run.banked) endRun();
   dailyMode = false;
+  setBiome(0);
   clearWorld();
   state = 'menu';
   phase = 'run';
@@ -2452,8 +2504,9 @@ function resumeAfterBoss() {
   bossCount++;
   nextBossAt += BOSS_EVERY;
   mission('sector', bossCount + 1); checkAch();
+  setBiome(bossCount);
   Music.setIntensity(1);
-  showBanner(`ONDA ${waveNum()}<small>${['A GRELHA AQUECE', 'SEM TRÉGUAS', 'MAIS RÁPIDO, MAIS FORTE'][bossCount % 3]}</small>`);
+  showBanner(`SETOR ${bossCount + 1}<small>${BIOMES[biomeIdx].name.toUpperCase()}</small>`);
   updateHUD(true);
 }
 
@@ -2924,6 +2977,7 @@ function updateBackground(dt, speed) {
   sunMat.uniforms.uTime.value = time;
   const bossMood = phase === 'boss' || phase === 'bossWarn' ? 1 : 0;
   sunMat.uniforms.uBoss.value += (bossMood - sunMat.uniforms.uBoss.value) * Math.min(1, dt * 1.5);
+  blendBiome(Math.min(1, dt * 0.9));
   grid.material.color.copy(gridBaseColor).lerp(gridBossColor, sunMat.uniforms.uBoss.value * 0.7);
 }
 
@@ -3084,7 +3138,34 @@ function renderHangar() {
       const el = document.createElement('div');
       el.className = 'item' + (sel ? ' sel' : '') + (owned ? '' : ' locked');
       const th = shipThumb(sh.id);
-      el.innerHTML = (th ? `<img class="thumb" src="${th}" alt="" style="--c1:${hexCss(sh.color)}">` : `<div class="swatch" style="--c1:${hexCss(sh.color)};--c2:${hexCss(sh.accent)}"></div>`) + `<div class="iname">${sh.name}</div><div class="idesc">${sh.desc}</div><div class="spDesc"><b>${sh.sp.icon} ${sh.sp.name}</b> ${sh.sp.desc}</div>`;
+      const col = shipColors(sh);
+      el.innerHTML = (th ? `<img class="thumb" src="${th}" alt="" style="--c1:${hexCss(col.color)}">` : `<div class="swatch" style="--c1:${hexCss(col.color)};--c2:${hexCss(col.accent)}"></div>`) + `<div class="iname">${sh.name}</div><div class="idesc">${sh.desc}</div><div class="spDesc"><b>${sh.sp.icon} ${sh.sp.name}</b> ${sh.sp.desc}</div>`;
+      if (owned) {
+        const row = document.createElement('div');
+        row.className = 'skins';
+        const cur = save.skin[sh.id] || 0;
+        SKINS.forEach((sk, k) => {
+          const c = k ? sk : sh, has = !k || (save.skins[sh.id] || {})[k];
+          const d = document.createElement('button');
+          d.className = 'skinDot' + (k === cur ? ' on' : '') + (has ? '' : ' lock');
+          d.style.setProperty('--c1', hexCss(c.color)); d.style.setProperty('--c2', hexCss(c.accent));
+          d.title = sk.name + (has ? '' : ` · ◆ ${sk.cost}`);
+          d.innerHTML = has ? '' : '<i>◆' + sk.cost + '</i>';
+          d.addEventListener('pointerdown', e => e.stopPropagation());
+          d.addEventListener('click', e => {
+            e.stopPropagation(); Sfx.init(); blurActive();
+            if (!has) {
+              if (save.crystals < sk.cost) return Sfx.play('deny');
+              save.crystals -= sk.cost; (save.skins[sh.id] = save.skins[sh.id] || {})[k] = true; Sfx.play('buy');
+            } else Sfx.play('pick');
+            save.skin[sh.id] = k; persist();
+            if (save.ship === sh.id) goMenuLook();
+            renderHangar();
+          });
+          row.appendChild(d);
+        });
+        el.appendChild(row);
+      }
       if (sel) el.appendChild(mkBtn('✔ SELECIONADA', 'selBtn', true));
       else if (owned) el.appendChild(mkBtn('SELECIONAR', 'selBtn', false, () => { save.ship = sh.id; persist(); goMenuLook(); renderHangar(); Sfx.play('pick'); }));
       else {
