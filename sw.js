@@ -1,5 +1,5 @@
 // Service worker: guarda o jogo e o Three.js em cache para funcionar offline depois da 1.ª visita.
-const CACHE = 'neonflap-v1';
+const CACHE = 'novarush-v1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
