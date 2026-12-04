@@ -74,6 +74,7 @@
   .chip{position:relative;width:36px;height:36px;font-size:18px;border-radius:10px;background:rgba(10,5,30,.72);border:1px solid rgba(0,240,255,.45);
     color:#e6f6ff;display:inline-flex;align-items:center;justify-content:center;box-shadow:inset 0 0 10px rgba(0,240,255,.12)}
   .chip.r-raro{border-color:rgba(80,150,255,.8);box-shadow:inset 0 0 10px rgba(80,150,255,.25)}
+  .chip.r-sinergia{border-color:#ff5ad8;box-shadow:inset 0 0 12px rgba(255,90,216,.35),0 0 10px rgba(255,90,216,.35)}
   .chip.r-epico{border-color:rgba(255,194,61,.85);box-shadow:inset 0 0 12px rgba(255,194,61,.3),0 0 10px rgba(255,194,61,.25)}
   .chip b{position:absolute;right:-6px;bottom:-6px;font-family:var(--orb);font-size:9px;font-weight:900;color:#1a0f00;background:var(--gold);
     border-radius:6px;padding:1px 4px;line-height:1.3;box-shadow:0 0 6px rgba(255,194,61,.6)}
@@ -172,7 +173,9 @@
     transition:transform .15s,box-shadow .15s;opacity:0;animation:cardIn .4s cubic-bezier(.2,1.4,.4,1) forwards;display:flex;flex-direction:column;align-items:center}
   .card:hover,.card:focus-visible{transform:translateY(-8px) scale(1.03);box-shadow:0 0 36px var(--rc),inset 0 0 30px color-mix(in srgb,var(--rc) 25%,transparent);outline:none}
   @keyframes cardIn{from{opacity:0;transform:translateY(40px) rotateX(40deg)}to{opacity:1;transform:none}}
-  .card.r-comum{--rc:#00e5ff}.card.r-raro{--rc:#b26bff}.card.r-epico{--rc:#ffc23d}
+  .card.r-comum{--rc:#00e5ff}.card.r-raro{--rc:#b26bff}.card.r-epico{--rc:#ffc23d}.card.r-sinergia{--rc:#ff5ad8;animation:cardIn .4s cubic-bezier(.2,1.4,.4,1) forwards,synGlow 1.4s infinite alternate}
+  @keyframes synGlow{from{box-shadow:0 0 18px #ff5ad8}to{box-shadow:0 0 34px #00e5ff}}
+  .syn{display:block;font-style:normal;margin-top:8px;font-size:20px;letter-spacing:4px;color:#fff;text-shadow:0 0 10px var(--rc)}
   .card .key{position:absolute;top:10px;left:12px;font-family:var(--orb);font-size:13px;width:24px;height:24px;border-radius:6px;border:1px solid var(--rc);
     display:flex;align-items:center;justify-content:center;color:var(--rc)}
   .card .rarity{font-family:var(--orb);font-size:10px;letter-spacing:3px;color:var(--rc);text-transform:uppercase}
@@ -1311,6 +1314,8 @@ const bulletGeo = new THREE.SphereGeometry(0.16, 10, 8);
 const bulletMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.95, 0.45) });
 const bulletMatExp = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.55, 0.15) });
 const bulletMatDrone = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.5, 0.9) });
+const bulletMatMissile = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.3, 0.35, 0.8) });
+const bulletMatShard = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.3, 0.8, 0.3) });
 const eBulletGeo = new THREE.SphereGeometry(0.26, 12, 10);
 const eMatCache = new Map();
 const eMat = col => { if (!eMatCache.has(col)) eMatCache.set(col, new THREE.MeshBasicMaterial({ color: col })); return eMatCache.get(col); };
@@ -1327,6 +1332,7 @@ function spawnBullet(x, y, a, dmg, mat) {
   mesh.position.set(x, y, 0);
   mesh.rotation.z = a;
   bullets.push({ mesh, x, y, vx: Math.cos(a) * stats.bulletSpeed, vy: Math.sin(a) * stats.bulletSpeed, pierce: stats.pierce, hit: new Set(), life: 2.2, dmg });
+  return bullets[bullets.length - 1];
 }
 function fire() {
   const n = stats.projectiles;
@@ -1340,7 +1346,8 @@ function fire() {
   }
   for (let i = 0; i < stats.drones; i++) {
     const p = droneWorldPos(i);
-    spawnBullet(p.x + 0.35, p.y, 0, stats.damage * 0.6, bulletMatDrone);
+    if (stats.missiles) { const b = spawnBullet(p.x + 0.35, p.y, rand(-0.5, 0.5), stats.damage * 1.2, bulletMatMissile); b.homing = 2.5; b.mesh.scale.set(3.4, 1.3, 1.3); }
+    else spawnBullet(p.x + 0.35, p.y, 0, stats.damage * 0.6, bulletMatDrone);
   }
   _c1.set(0xfff0a0);
   emit(mz.x + 0.1, mz.y, 0, 4, 0, 0, _c1, 0.7 * sc, 0.07, 0, 1);
@@ -1408,7 +1415,7 @@ function updateGems(dt) {
 /* =====================================================================
    UPGRADES ROGUELIKE
    ===================================================================== */
-const RARITY = { comum: { label: 'Comum', w: 10 }, raro: { label: 'Raro', w: 5.5 }, epico: { label: 'Épico', w: 2.6 } };
+const RARITY = { comum: { label: 'Comum', w: 10 }, raro: { label: 'Raro', w: 5.5 }, epico: { label: 'Épico', w: 2.6 }, sinergia: { label: 'Sinergia', w: 0 } };
 const UPGRADES = [
   { id: 'proj', name: '+1 Projétil', desc: 'Dispara um projétil extra em leque.', icon: '⁂', rarity: 'raro', max: 6, apply: s => s.projectiles++ },
   { id: 'small', name: 'Nave 20% Mais Pequena', desc: 'Tamanho e hitbox reduzidos em 20%. Passa em aberturas mais apertadas.', icon: '◉', rarity: 'comum', max: 3, apply: s => s.size *= 0.8 },
@@ -1424,11 +1431,23 @@ const UPGRADES = [
   { id: 'gap', name: 'Aberturas +12%', desc: 'Os próximos pilares têm aberturas maiores.', icon: '⇕', rarity: 'raro', max: 3, apply: s => s.gapMult *= 1.12 },
   { id: 'slow', name: 'Dilatação Temporal', desc: 'O mundo move-se 10% mais devagar.', icon: '⧗', rarity: 'raro', max: 2, apply: s => s.slow *= 0.9 },
   { id: 'bspeed', name: 'Projéteis Velozes', desc: '+40% velocidade e projéteis maiores.', icon: '➤', rarity: 'comum', max: 3, apply: s => { s.bulletSpeed *= 1.4; s.bulletScale *= 1.15; } },
-  { id: 'regen', name: 'Escudo Regenerativo', desc: 'Ganha 1 escudo a cada 10 obstáculos e após cada boss.', icon: '♻', rarity: 'epico', max: 1, apply: s => s.regen = true }
+  { id: 'regen', name: 'Escudo Regenerativo', desc: 'Ganha 1 escudo a cada 10 obstáculos e após cada boss.', icon: '♻', rarity: 'epico', max: 1, apply: s => s.regen = true },
+  // Sinergias: só aparecem quando tens os dois upgrades indicados
+  { id: 'shrapnel', req: ['pierce', 'explosive'], name: 'Estilhaços', desc: 'As explosões lançam 4 estilhaços que atingem outros alvos.', icon: '✹', rarity: 'sinergia', max: 1, apply: s => s.shrapnel = true },
+  { id: 'missiles', req: ['homing', 'drone'], name: 'Enxame de Mísseis', desc: 'Os drones disparam mísseis teleguiados com o dobro do dano.', icon: '⇶', rarity: 'sinergia', max: 1, apply: s => s.missiles = true },
+  { id: 'fury', req: ['crit', 'rate'], name: 'Fúria Crítica', desc: 'Críticos causam 3,5× dano e +10% de hipótese de crítico.', icon: '☄', rarity: 'sinergia', max: 1, apply: s => { s.critMult = 3.5; s.crit += 0.1; } },
+  { id: 'bulwark', req: ['shield', 'regen'], name: 'Muralha Viva', desc: 'Quando um escudo parte, liberta uma onda que destrói balas e fere tudo à volta.', icon: '⛨', rarity: 'sinergia', max: 1, apply: s => s.bulwark = true },
+  { id: 'barrage', req: ['proj', 'bspeed'], name: 'Barragem', desc: '+1 projétil e +25% de dano em todos os tiros.', icon: '⫸', rarity: 'sinergia', max: 1, apply: s => { s.projectiles++; s.damage *= 1.25; } },
+  { id: 'gravwell', req: ['grav', 'small'], name: 'Pluma', desc: 'Passar perto de um pilar dá +1 de combo extra e 10 pontos.', icon: '❦', rarity: 'sinergia', max: 1, apply: s => s.feather = true }
 ];
+for (const u of UPGRADES) if (u.req) {
+  u.cond = () => u.req.every(id => levels[id]);
+  u.desc += ` <i class="syn">${u.req.map(id => UPGRADES.find(x => x.id === id).icon).join(' + ')}</i>`;
+}
 function baseStats() {
   return { projectiles: 1, size: 1, shield: 0, fireRate: 3.2, gravity: 38, flap: 13, damage: 1, pierce: 0, explosive: 0,
-    homing: 0, gapMult: 1, slow: 1, bulletSpeed: 26, bulletScale: 1, regen: false, crit: 0, drones: 0, revive: 0 };
+    homing: 0, gapMult: 1, slow: 1, bulletSpeed: 26, bulletScale: 1, regen: false, crit: 0, drones: 0, revive: 0,
+    critMult: 2.5, shrapnel: false, missiles: false, bulwark: false, feather: false };
 }
 
 /* =====================================================================
@@ -1745,6 +1764,7 @@ function hitPlayer() {
     }
     floatText(PLAYER_X, player.y + 1.2, 'ESCUDO!', 'blue');
     freeze(0.09);
+    if (stats.bulwark) { areaDamage(PLAYER_X, player.y, 4.5, Math.max(3, stats.damage * 6)); shockRing(PLAYER_X, player.y, 0x66ffcc, 6, 0.6); }
     screenFlash('blue', 0.8);
     addShake(0.5);
     Sfx.play('shield');
@@ -1777,11 +1797,14 @@ function pickUpgrades(n, reward) {
   const luck = perkLv('luck');
   const w = { comum: RARITY.comum.w, raro: RARITY.raro.w * (1 + 0.35 * luck), epico: RARITY.epico.w * (1 + 0.5 * luck) };
   let pool = UPGRADES.filter(u => (levels[u.id] || 0) < u.max && (!u.cond || u.cond()));
+  const syn = pool.filter(u => u.rarity === 'sinergia');
+  pool = pool.filter(u => u.rarity !== 'sinergia');
   if (reward) { const better = pool.filter(u => u.rarity !== 'comum'); if (better.length >= n) pool = better; }
   const out = [];
+  if (syn.length) out.push(syn[Math.floor(rng() * syn.length)]);
   while (out.length < n && pool.length) {
     const total = pool.reduce((s, u) => s + w[u.rarity], 0);
-    let r = Math.random() * total, k = 0;
+    let r = rng() * total, k = 0;
     for (; k < pool.length; k++) { r -= w[pool[k].rarity]; if (r <= 0) break; }
     k = Math.min(k, pool.length - 1);
     out.push(pool[k]);
@@ -2285,7 +2308,7 @@ function rollCrit(dmg, x, y) {
     for (let i = 0; i < 8; i++) emit(x, y, 0, rand(-6, 6), rand(-6, 6), 0, _c1, 0.35, 0.25, 0, 3);
     Sfx.play('crit');
     lastCrit = true;
-    return dmg * 2.5;
+    return dmg * stats.critMult;
   }
   lastCrit = false;
   return dmg;
@@ -2462,6 +2485,7 @@ function updateObstacles(dt) {
         floatText(PLAYER_X + 0.5, player.y + 2, 'QUASE! +5', 'gold');
         Sfx.play('near');
         run.combo++; run.comboTimer = 2.6;
+        if (stats.feather) { run.combo++; addScore(10, PLAYER_X + 0.5, player.y + 2.6, 'gold'); }
       }
       if (stats.regen && passedCount % 10 === 0 && stats.shield < 5) {
         stats.shield++;
@@ -2499,8 +2523,13 @@ function bulletImpact(x, y) {
   return 0;
 }
 function afterHit(b, i, x, y, target) {
+  if (b.shard) { sparks(x, y, 0xffc060, 4); removeBullet(i); return true; }
   const rad = bulletImpact(x, y);
   if (rad) areaDamage(x, y, rad, b.dmg * 0.6, target);
+  if (rad && stats.shrapnel) for (let k = 0; k < 4; k++) {
+    const sb = spawnBullet(x + 0.3, y, rand(-1.3, 1.3), b.dmg * 0.5, bulletMatShard);
+    sb.shard = true; sb.pierce = 0; sb.life = 0.45; sb.hit.add(target); sb.mesh.scale.set(1.6, 0.7, 0.7);
+  }
   if (b.pierce-- <= 0) { removeBullet(i); return true; }
   return false;
 }
@@ -2509,12 +2538,13 @@ function updateBullets(dt) {
   for (let i = bullets.length - 1; i >= 0; i--) {
     const b = bullets[i];
     b.life -= dt;
-    if (stats.homing) {
+    const hom = b.homing || stats.homing;
+    if (hom) {
       const t = findHomingTarget(b.x, b.y);
       if (t) {
         const cur = Math.atan2(b.vy, b.vx);
         const want = clamp(Math.atan2(t.y - b.y, t.x - b.x), -1.1, 1.1);
-        const maxTurn = 3.2 * stats.homing * dt;
+        const maxTurn = 3.2 * hom * dt;
         const na = cur + clamp(want - cur, -maxTurn, maxTurn);
         const sp = Math.hypot(b.vx, b.vy);
         b.vx = Math.cos(na) * sp; b.vy = Math.sin(na) * sp;
@@ -2923,7 +2953,8 @@ if (/[?&]debug/.test(location.search)) {
     get boss() { return boss; }, get run() { return run; }, save, stats: () => stats, player, obstacles,
     forceUpgrade: () => { passedCount = Math.ceil((passedCount + 1) / UPGRADE_EVERY) * UPGRADE_EVERY; openUpgradeMenu(); },
     forceBoss: () => { for (const o of obstacles) disposeObstacle(o); obstacles.length = 0; passedCount = nextBossAt; spawnIndex = nextBossAt; phase = 'bossWarn'; phaseTimer = 0.2; Music.setIntensity(2); },
-    damageBoss: n => damageBoss(n, boss.x, boss.y), chooseUpgrade, setType: t => { forceType = t; }
+    damageBoss: n => damageBoss(n, boss.x, boss.y), chooseUpgrade, setType: t => { forceType = t; },
+    giveUp: ids => { for (const id of ids) { const u = UPGRADES.find(x => x.id === id); u.apply(stats); levels[u.id] = (levels[u.id] || 0) + 1; } updateBuffs(); }
   };
 }
 </script>
