@@ -106,6 +106,8 @@
   .ft.red{color:#ffd0d0;text-shadow:0 0 8px var(--red)}
   .ft.blue{color:#cfffff;text-shadow:0 0 10px var(--cyan);font-size:20px}
   .ft.big{font-size:30px;color:var(--gold);text-shadow:0 0 14px var(--gold),0 0 30px var(--pink)}
+  .ft.dmg{font-size:14px;color:#fff;text-shadow:0 0 6px rgba(255,255,255,.7),0 0 2px #000}
+  .ft.crit{font-size:23px;color:#ffe066;text-shadow:0 0 10px #ff9a3d,0 0 2px #000}
   .ft.gem{color:#f0e0ff;text-shadow:0 0 10px var(--gem);font-size:15px}
 
   /* ---------- Overlays ---------- */
@@ -374,6 +376,10 @@ const SAVE_KEY = 'neonFlapSave_v1';
 const $ = id => document.getElementById(id);
 const clamp = THREE.MathUtils.clamp;
 const rand = (a, b) => a + Math.random() * (b - a);
+// Gerador usado na geração do nível (substituído por um gerador com semente no desafio diário)
+let rng = Math.random;
+const rr = (a, b) => a + rng() * (b - a);
+function seededRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const hexCss = c => '#' + c.toString(16).padStart(6, '0');
 
 /* =====================================================================
@@ -1081,7 +1087,7 @@ function applyShipLook() {
   trailColor.copy(c); trailAccent.copy(a);
 }
 
-const player = { y: 0, vy: 0, invuln: 0, safe: 0, fireTimer: 0, visScale: 1, boost: 0 };
+const player = { y: 0, vy: 0, invuln: 0, safe: 0, fireTimer: 0, visScale: 1, boost: 0, recoil: 0 };
 // Pontos do modelo em coordenadas do mundo (aproximação com a inclinação)
 function shipPoint(lx) {
   const sc = player.visScale * SHIP_SCALE, a = shipRoot.rotation.z;
@@ -1155,50 +1161,86 @@ function makePillarHalf(top, gap, pm) {
   return g;
 }
 
+// --- Novos obstáculos: laser rotativo e minas ---
+const rotorBeamGeo = new THREE.BoxGeometry(1, 0.24, 0.24), rotorCoreGeo = new THREE.BoxGeometry(1, 0.08, 0.3);
+const rotorBeamMat = new THREE.MeshBasicMaterial({ color: 0xff2848, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+const rotorCoreMat = new THREE.MeshBasicMaterial({ color: 0xffe0e6 });
+const rotorHubGeo = new THREE.OctahedronGeometry(0.42, 0), rotorHubMat = new THREE.MeshStandardMaterial({ color: 0x401018, emissive: 0xff3050, emissiveIntensity: 0.8, flatShading: true });
+const mineGeo = new THREE.IcosahedronGeometry(0.42, 0), spikeGeo = new THREE.ConeGeometry(0.1, 0.36, 6);
+const spikeMat = new THREE.MeshStandardMaterial({ color: 0x401010, emissive: 0xff5a2a, emissiveIntensity: 0.7, flatShading: true });
+const mineLightMat = new THREE.MeshBasicMaterial({ color: 0xff3020 }), mineLightGeo = new THREE.SphereGeometry(0.13, 8, 6);
+const SPIKE_DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [0.7, 0.7, 0], [-0.7, -0.7, 0]];
+function makeMine() {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: 0x2a1014, emissive: 0xff3a2a, emissiveIntensity: 0.15, flatShading: true, metalness: 0.6, roughness: 0.35 });
+  g.add(new THREE.Mesh(mineGeo, mat));
+  for (const [dx, dy, dz] of SPIKE_DIRS) {
+    const sp = new THREE.Mesh(spikeGeo, spikeMat);
+    sp.position.set(dx * 0.48, dy * 0.48, dz * 0.48);
+    sp.quaternion.setFromUnitVectors(_up, new THREE.Vector3(dx, dy, dz).normalize());
+    g.add(sp);
+  }
+  const l = new THREE.Mesh(mineLightGeo, mineLightMat); l.position.z = 0.4; g.add(l);
+  g.scale.setScalar(1.3);
+  return { group: g, mat };
+}
+const _up = new THREE.Vector3(0, 1, 0);
+function pillarObstacle(x, gy, gap, pm) {
+  const group = new THREE.Group();
+  group.position.set(x, gy, 0);
+  const top = makePillarHalf(true, gap, pm), bot = makePillarHalf(false, gap, pm);
+  group.add(top, bot);
+  scene.add(group);
+  return { group, halves: [top, bot], x, baseY: gy, gy, gap, passed: false, blocks: [], enemies: [], moveAmp: 0, moveSpeed: 1, phase: 0, minClear: 99 };
+}
+const INTRO = { 5: 'mines', 8: 'crusher', 12: 'rotor', 17: 'tunnel' };
+let forceType = null; // só para testes
+
 function spawnObstacle(x) {
   const d = passedCount;
   const idx = spawnIndex++;
   let type = 'normal';
   if (idx === 1) type = 'blocks';
   else if (idx === 3) type = 'enemy';
+  else if (INTRO[idx]) type = INTRO[idx];
+  if (forceType && idx > 0) type = forceType;
   else if (idx >= 2) {
-    const r = Math.random();
-    const pB = Math.min(0.24 + d * 0.01, 0.4), pE = Math.min(0.18 + d * 0.012, 0.4);
-    if (r < pB) type = 'blocks'; else if (r < pB + pE) type = 'enemy';
+    const r = rng();
+    const w = { blocks: Math.min(0.22 + d * 0.008, 0.32), enemy: Math.min(0.16 + d * 0.01, 0.3),
+      mines: d >= 5 ? Math.min(0.06 + d * 0.003, 0.12) : 0, crusher: d >= 8 ? Math.min(0.06 + d * 0.003, 0.12) : 0,
+      rotor: d >= 12 ? Math.min(0.05 + d * 0.003, 0.1) : 0, tunnel: d >= 17 ? 0.06 : 0 };
+    let acc = 0;
+    for (const k in w) { acc += w[k]; if (r < acc) { type = k; break; } }
   }
   let gap = Math.max(4.3, 6.3 - d * 0.04) * stats.gapMult;
-  if (type === 'enemy') gap += 1.3;
-  if (type === 'blocks') gap += 0.3;
-  gap = Math.min(gap, 9.5);
+  gap += { enemy: 1.3, blocks: 0.3, mines: 1.2, crusher: 1.4, rotor: 1.7, tunnel: 0.6 }[type] || 0;
+  gap = Math.min(gap, 9.8);
 
   let moveAmp = 0;
-  if (d >= 12 && type !== 'blocks' && Math.random() < Math.min(0.18 + (d - 12) * 0.012, 0.45)) moveAmp = rand(1, 2.2);
+  if (d >= 12 && (type === 'normal' || type === 'enemy' || type === 'mines') && rng() < Math.min(0.18 + (d - 12) * 0.012, 0.45)) moveAmp = rr(1, 2.2);
 
   const lo = WORLD_BOTTOM + gap / 2 + 1.0 + moveAmp, hi = WORLD_TOP - gap / 2 - 0.8 - moveAmp;
-  let gy = lo + Math.random() * Math.max(0, hi - lo);
+  let gy = lo + rng() * Math.max(0, hi - lo);
   gy = clamp(gy, lastGapY - 5, lastGapY + 5);
   gy = clamp(gy, Math.min(lo, hi), Math.max(lo, hi));
   if (idx === 0) gy = 0.5;
   lastGapY = gy;
 
-  const pm = paletteMats[Math.floor(idx / UPGRADE_EVERY) % paletteMats.length];
-  const group = new THREE.Group();
-  group.position.set(x, gy, 0);
-  group.add(makePillarHalf(true, gap, pm));
-  group.add(makePillarHalf(false, gap, pm));
-  scene.add(group);
-
-  const o = { group, x, baseY: gy, gy, gap, passed: false, blocks: [], enemies: [], moveAmp, moveSpeed: rand(1, 2), phase: rand(0, 6.28), minClear: 99 };
+  const pm = type === 'crusher' ? paletteMats[5] : paletteMats[Math.floor(idx / UPGRADE_EVERY) % paletteMats.length];
+  const o = pillarObstacle(x, gy, gap, pm);
+  const group = o.group;
+  o.moveAmp = moveAmp; o.moveSpeed = rr(1, 2); o.phase = rr(0, 6.28);
+  o.type = type;
 
   if (type === 'blocks') {
-    const full = idx === 1 ? false : Math.random() < 0.6;
+    const full = idx === 1 ? false : rng() < 0.6;
     const rows = Math.max(3, Math.round(gap / 1.05));
     const bh = gap / rows;
     const baseHp = Math.ceil((2 + Math.floor(d / 10)) * (1 + d * 0.012));
     for (let r = 0; r < rows; r++) {
       if (!full && (r === 0 || r === rows - 1)) continue;
       const ly = -gap / 2 + bh * (r + 0.5);
-      const hp = baseHp + (Math.random() < 0.3 ? 1 : 0);
+      const hp = baseHp + (rng() < 0.3 ? 1 : 0);
       const mat = new THREE.MeshStandardMaterial({ color: 0x5a0808, emissive: 0xff2020, emissiveIntensity: 0.9, metalness: 0.2, roughness: 0.5 });
       const mesh = new THREE.Mesh(blockGeo, mat);
       mesh.scale.set(1.5, bh * 0.9, 1.5);
@@ -1208,7 +1250,7 @@ function spawnObstacle(x) {
       o.blocks.push({ mesh, mat, ly, hh: bh / 2, hp, maxHp: hp, flash: 0, dead: false, sy: bh * 0.9 });
     }
   } else if (type === 'enemy') {
-    const shooter = d >= 7 && Math.random() < Math.min(0.35 + (d - 7) * 0.02, 0.7);
+    const shooter = d >= 7 && rng() < Math.min(0.35 + (d - 7) * 0.02, 0.7);
     const col = shooter ? 0xff7a1a : 0xff1fb4;
     const model = makeEnemyModel(shooter ? 'gunner' : 'fighter', col, shooter ? 0xffb040 : 0xffffff, shooter ? 0.95 : 0.9);
     const mat = model.mat;
@@ -1218,7 +1260,40 @@ function spawnObstacle(x) {
     group.add(body);
     const hp = 3 + Math.floor(d / 7);
     o.enemies.push({ body, model, mat, hp, maxHp: hp, flash: 0, dead: false, shooter,
-      amp: Math.max(0.3, gap / 2 - 1.0), speed: rand(1.4, 2.3) + d * 0.015, t: rand(0, 6.28), ly: 0, fireCd: rand(1.2, 2.4), color: col });
+      amp: Math.max(0.3, gap / 2 - 1.0), speed: rr(1.4, 2.3) + d * 0.015, t: rr(0, 6.28), ly: 0, fireCd: rr(1.2, 2.4), color: col });
+  } else if (type === 'mines') {
+    const n = d >= 14 && rng() < 0.5 ? 3 : 2;
+    const hp = 2 + Math.floor(d / 12);
+    for (let k = 0; k < n; k++) {
+      const base = n === 2 ? (k ? 1 : -1) * gap * 0.22 : (k - 1) * gap * 0.3;
+      const mm = makeMine();
+      const body = new THREE.Group(); body.add(mm.group); body.position.y = base; group.add(body);
+      o.enemies.push({ body, model: { group: mm.group, flames: [], flaps: [] }, mat: mm.mat, hp, maxHp: hp, flash: 0, dead: false, shooter: false, mine: true,
+        amp: 0.35, base, speed: rr(1.5, 2.5), t: rr(0, 6.28), ly: base, fireCd: 9, color: 0xff3a2a });
+    }
+  } else if (type === 'crusher') {
+    const amp = Math.min(gap - 3.5, 2.6);
+    o.crush = { base: gap, amp, speed: rr(1.3, 1.9) + d * 0.004, ph: rr(0, 6.28) };
+  } else if (type === 'rotor') {
+    const h = gap / 2 - 1.45;
+    const rg = new THREE.Group();
+    const beam = new THREE.Mesh(rotorBeamGeo, rotorBeamMat); beam.scale.x = h * 2; rg.add(beam);
+    const core = new THREE.Mesh(rotorCoreGeo, rotorCoreMat); core.scale.x = h * 2; rg.add(core);
+    rg.add(new THREE.Mesh(rotorHubGeo, rotorHubMat));
+    group.add(rg);
+    o.rotor = { g: rg, h, ang: rr(0, 3.14), speed: rr(1.1, 1.7) * (rng() < 0.5 ? -1 : 1) };
+  } else if (type === 'tunnel') {
+    let ty = gy, dir = gy > 0 ? -1 : 1;
+    for (let k = 1; k <= 3; k++) {
+      ty = clamp(ty + dir * rr(0.9, 1.5), lo, hi);
+      const t = pillarObstacle(x + k * 4.4, ty, gap, pm);
+      t.noCount = true; t.type = 'tunnel';
+      obstacles.push(t);
+    }
+    obstacles.push(o);
+    obstacles.sort((a, b) => a.x - b.x);
+    lastGapY = ty;
+    return o;
   }
   obstacles.push(o);
   return o;
@@ -1257,6 +1332,7 @@ function fire() {
   const n = stats.projectiles;
   const step = n > 1 ? Math.min(0.11, 0.36 / (n - 1)) : 0;
   const sc = player.visScale, mz = shipPoint(noseX());
+  player.recoil = 1;
   const mat = stats.explosive ? bulletMatExp : bulletMat;
   for (let i = 0; i < n; i++) {
     const a = (i - (n - 1) / 2) * step;
@@ -1366,7 +1442,7 @@ let levels = {};
 let score = 0, passedCount = 0, kills = { enemies: 0, blocks: 0 };
 let run = null;
 let worldSpeed = 6, scroll = 0, gameTime = 0, time = 0;
-let shake = 0, timeRamp = 0, slowMo = 0, dyingTimer = 0, upgradeOpenedAt = 0, deadAt = 0, flaps = 0, hintTimer = 0;
+let shake = 0, hitStop = 0, lastCrit = false, timeRamp = 0, slowMo = 0, dyingTimer = 0, upgradeOpenedAt = 0, deadAt = 0, flaps = 0, hintTimer = 0;
 let choices = [], upgradeIsReward = false, gemBump = false, hangarOpen = false, hangarTab = 'ships';
 let boss = null, bossCount = 0, nextBossAt = BOSS_EVERY;
 const lasers = [], minions = [];
@@ -1474,6 +1550,16 @@ function updateFloats(dt) {
   }
 }
 function clearFloats() { for (const f of floats) f.el.remove(); floats.length = 0; }
+function freeze(t) { hitStop = Math.max(hitStop, t); }
+// Números de dano agregados por alvo (mostrados ×10 para serem mais legíveis)
+function dmgNum(t, x, y, dmg) {
+  const crit = lastCrit; lastCrit = false;
+  t.dn = (t.dn || 0) + dmg;
+  if (crit || !t.dnT || time - t.dnT > 0.14) {
+    floatText(x + rand(-0.35, 0.35), y + 0.6 + rand(0, 0.4), String(Math.max(1, Math.round(t.dn * 10))), crit ? 'crit' : 'dmg', crit ? 0.7 : 0.45);
+    t.dn = 0; t.dnT = time;
+  }
+}
 function addShake(a) { shake = Math.min(1.2, shake + a * (save.settings.reduceFx ? 0.3 : 1)); }
 
 /* =====================================================================
@@ -1511,7 +1597,7 @@ function startGame() {
   run = { gems: 0, combo: 0, comboTimer: 0, rerolls: perkLv('reroll'), banked: false, bosses: 0, earned: null };
   score = 0; passedCount = 0; kills = { enemies: 0, blocks: 0 };
   phase = 'run'; phaseTimer = 0; bossCount = 0; nextBossAt = BOSS_EVERY;
-  spawnIndex = 0; lastGapY = 0; gameTime = 0; shake = 0; timeRamp = 0; slowMo = 0; flaps = 0; hintTimer = 4;
+  spawnIndex = 0; lastGapY = 0; gameTime = 0; shake = 0; hitStop = 0; timeRamp = 0; slowMo = 0; flaps = 0; hintTimer = 4;
   player.y = 0; player.vy = 7; player.invuln = 0; player.safe = 0; player.fireTimer = 0.25; player.visScale = stats.size;
   playerGroup.visible = true;
   applyShipLook();
@@ -1658,6 +1744,7 @@ function hitPlayer() {
       emit(PLAYER_X + Math.cos(a) * 1.2, player.y + Math.sin(a) * 1.2, 0, Math.cos(a) * s, Math.sin(a) * s, 0, _c1, 0.35, 0.5, 0, 2);
     }
     floatText(PLAYER_X, player.y + 1.2, 'ESCUDO!', 'blue');
+    freeze(0.09);
     screenFlash('blue', 0.8);
     addShake(0.5);
     Sfx.play('shield');
@@ -1990,13 +2077,15 @@ function spawnMinion(x, y) {
   mesh.position.set(x, y, 0);
   scene.add(mesh);
   const tier = boss ? boss.tier : 0;
-  minions.push({ mesh, mat, model, x, y, baseY: clamp(y, WORLD_BOTTOM + 1.5, WORLD_TOP - 1.5), t: rand(0, 6), amp: rand(1, 2.4), vx: -rand(5.5, 7.5), hp: 2 + tier * 1.5, flash: 0, dead: false });
+  minions.push({ mesh, mat, model, col, x, y, baseY: clamp(y, WORLD_BOTTOM + 1.5, WORLD_TOP - 1.5), t: rand(0, 6), amp: rand(1, 2.4), vx: -rand(5.5, 7.5), hp: 2 + tier * 1.5, flash: 0, dead: false });
 }
 function damageMinion(m, dmg) {
   if (m.dead) return;
   m.hp -= dmg; m.flash = 1;
+  dmgNum(m, m.x, m.y, dmg);
   if (m.hp <= 0) {
     m.dead = true;
+    freeze(0.03);
     explode(m.x, m.y, m.mat.emissive.getHex(), 0.8);
     onKill(3, m.x, m.y, 'pink');
     kills.enemies++;
@@ -2014,7 +2103,8 @@ function updateMinions(dt) {
     m.baseY += clamp(player.y - m.baseY, -1, 1) * dt * 0.8;
     m.y = m.baseY + Math.sin(m.t * 3) * m.amp;
     m.flash = Math.max(0, m.flash - dt * 6);
-    m.mat.emissiveIntensity = 0.15 + m.flash * 2.5;
+    m.mat.emissive.setHex(m.col).lerp(_cw, m.flash);
+    m.mat.emissiveIntensity = 0.15 + m.flash * 2.2;
     m.mesh.position.set(m.x, m.y, 0);
     m.mesh.rotation.z = -clamp(Math.cos(m.t * 3) * m.amp * 0.2, -0.5, 0.5);
     animateModel(m.model, time, 1.2);
@@ -2034,6 +2124,7 @@ function damageBoss(dmg, x, y) {
   if (!boss || boss.state !== 'fight') { sparks(x, y, 0xffffff, 3); return; }
   boss.hp -= dmg;
   boss.flash = 1;
+  dmgNum(boss, x, y, dmg);
   sparks(x, y, boss.type.color, 3);
   Sfx.play('bosshit');
   const pct = Math.max(0, boss.hp / boss.maxHp) * 100;
@@ -2045,6 +2136,7 @@ function damageBoss(dmg, x, y) {
     for (const m of boss.flashMats) m.emissive.lerp(new THREE.Color(0xff2040), 0.5);
     explode(boss.x, boss.y, boss.type.color, 1.6, 0xffffff);
     showBanner('FASE 2', true);
+    freeze(0.15);
     Sfx.play('phase2');
     screenFlash('red', 0.6);
   }
@@ -2058,6 +2150,7 @@ function killBoss() {
   while (lasers.length) removeLaser(lasers.length - 1);
   for (const m of minions) if (!m.dead) { m.dead = true; explode(m.x, m.y, boss.type.color, 0.7); }
   slowMo = 1.4;
+  freeze(0.22);
   player.safe = 4;
   Sfx.play('bossdie');
   ui.bossBar.classList.add('hidden');
@@ -2191,14 +2284,17 @@ function rollCrit(dmg, x, y) {
     _c1.set(0xffe066);
     for (let i = 0; i < 8; i++) emit(x, y, 0, rand(-6, 6), rand(-6, 6), 0, _c1, 0.35, 0.25, 0, 3);
     Sfx.play('crit');
+    lastCrit = true;
     return dmg * 2.5;
   }
+  lastCrit = false;
   return dmg;
 }
 function damageBlock(o, b, dmg) {
   if (b.dead) return;
   b.hp -= dmg;
   b.flash = 1;
+  dmgNum(b, o.x, o.gy + b.ly, dmg);
   if (b.hp <= 0) {
     b.dead = true;
     o.group.remove(b.mesh);
@@ -2214,10 +2310,20 @@ function damageEnemy(o, e, dmg) {
   if (e.dead) return;
   e.hp -= dmg;
   e.flash = 1;
+  dmgNum(e, o.x, o.gy + e.ly, dmg);
   if (e.hp <= 0) {
     e.dead = true;
+    freeze(0.055);
     o.group.remove(e.body);
     const wy = o.gy + e.ly;
+    if (e.mine) {
+      explode(o.x, wy, 0xff6a2a, 1.3, 0xffc070);
+      onKill(3, o.x, wy, 'red');
+      if (Math.random() < 0.5) spawnGems(o.x, wy, 1);
+      Sfx.play('block');
+      areaDamage(o.x, wy, 2.4, Math.max(2, stats.damage * 3), e);
+      return;
+    }
     explode(o.x, wy, e.color, 1.5, 0xffffff);
     kills.enemies++;
     onKill(5, o.x, wy, 'pink');
@@ -2244,11 +2350,34 @@ function areaDamage(x, y, radius, dmg, exclude) {
 
 function updateObstacles(dt) {
   const r = playerRadius();
+  mineLightMat.color.setHex(Math.sin(time * 9) > 0 ? 0xff3020 : 0x401008);
   for (let i = obstacles.length - 1; i >= 0; i--) {
     const o = obstacles[i];
     o.x -= worldSpeed * dt;
     o.group.position.x = o.x;
     if (o.moveAmp) { o.gy = o.baseY + Math.sin(gameTime * o.moveSpeed + o.phase) * o.moveAmp; o.group.position.y = o.gy; }
+    if (o.crush) {
+      const c = o.crush;
+      o.gap = c.base - c.amp * (0.5 + 0.5 * Math.sin(gameTime * c.speed + c.ph));
+      const off = (o.gap - c.base) / 2;
+      o.halves[0].position.y = off; o.halves[1].position.y = -off;
+    }
+    if (o.rotor) {
+      const R = o.rotor;
+      R.ang += R.speed * dt;
+      R.g.rotation.z = R.ang;
+      if (state === 'playing' && player.invuln <= 0 && player.safe <= 0 && Math.abs(o.x - PLAYER_X) < R.h + 1) {
+        const cx = Math.cos(R.ang) * R.h, cy = Math.sin(R.ang) * R.h;
+        const px = PLAYER_X - o.x, py = player.y - o.gy;
+        const t = clamp((px * cx + py * cy) / (R.h * R.h) * 0.5 + 0.5, 0, 1);
+        const qx = -cx + 2 * cx * t, qy = -cy + 2 * cy * t;
+        if ((px - qx) ** 2 + (py - qy) ** 2 < (r + 0.1) ** 2) {
+          sparks(PLAYER_X, player.y, 0xff3050, 14);
+          o.minClear = -1;
+          if (hitPlayer() === 'dead') return;
+        }
+      }
+    }
 
     for (const b of o.blocks) {
       if (b.dead) continue;
@@ -2261,13 +2390,17 @@ function updateObstacles(dt) {
     for (const e of o.enemies) {
       if (e.dead) continue;
       e.t += dt * e.speed;
-      e.ly = Math.sin(e.t) * e.amp;
+      e.ly = (e.base || 0) + Math.sin(e.t) * e.amp;
       e.body.position.y = e.ly;
-      e.body.rotation.z = -clamp(Math.cos(e.t) * e.amp * e.speed * 0.12, -0.45, 0.45);
-      e.body.rotation.x = BANK + Math.sin(time * 2 + e.speed) * 0.12;
-      animateModel(e.model, time, 0.8);
+      if (e.mine) { e.body.rotation.z += dt * 1.2; e.body.rotation.y += dt * 0.7; }
+      else {
+        e.body.rotation.z = -clamp(Math.cos(e.t) * e.amp * e.speed * 0.12, -0.45, 0.45);
+        e.body.rotation.x = BANK + Math.sin(time * 2 + e.speed) * 0.12;
+        animateModel(e.model, time, 0.8);
+      }
       e.flash = Math.max(0, e.flash - dt * 6);
-      e.mat.emissiveIntensity = 0.12 + e.flash * 2.5;
+      e.mat.emissive.setHex(e.color).lerp(_cw, e.flash);
+      e.mat.emissiveIntensity = 0.12 + e.flash * 2.2;
       e.body.scale.setScalar(1 + e.flash * 0.15);
       if (e.shooter && state === 'playing' && o.x < 19 && o.x > PLAYER_X + 3.5) {
         e.fireCd -= dt;
@@ -2318,6 +2451,7 @@ function updateObstacles(dt) {
       }
     }
 
+    if (!o.passed && o.noCount && o.x + PILLAR_W / 2 < PLAYER_X - r) { o.passed = true; if (state === 'playing') { addScore(3, PLAYER_X + 1.5, player.y + 1, 'gold'); Sfx.play('point'); } }
     if (!o.passed && state === 'playing' && o.x + PILLAR_W / 2 < PLAYER_X - r) {
       o.passed = true;
       passedCount++;
@@ -2512,6 +2646,8 @@ function updatePlayerVisual(dt) {
   const tilt = clamp(player.vy * 0.04, -0.6, 0.45);
   shipRoot.rotation.z += (tilt - shipRoot.rotation.z) * Math.min(1, dt * 10);
   player.boost = Math.max(0, player.boost - dt * 4);
+  player.recoil = Math.max(0, player.recoil - dt * 14);
+  if (playerModel) playerModel.group.position.x = -player.recoil * 0.09;
   bankRoot.rotation.x = BANK + Math.sin(time * 1.7) * 0.07 - player.boost * 0.12;
   if (playerModel) animateModel(playerModel, time * (1 + player.boost), 0.7 + player.boost * 1.3);
   shieldBubble.visible = stats.shield > 0 || player.invuln > 0;
@@ -2572,6 +2708,7 @@ function frame() {
     let ts = 1;
     if (timeRamp > 0) { ts = 1 - timeRamp * 0.85; timeRamp = Math.max(0, timeRamp - raw * 1.3); }
     if (slowMo > 0) { ts *= 0.35; slowMo -= raw; }
+    if (hitStop > 0) { ts *= 0.04; hitStop -= raw; }
     simStep(raw * ts);
     if (hintTimer > 0) { hintTimer -= raw; if (hintTimer <= 0 || flaps >= 3) { ui.hint.classList.add('off'); hintTimer = 0; } }
     if (state === 'playing') updateHUD();
@@ -2786,7 +2923,7 @@ if (/[?&]debug/.test(location.search)) {
     get boss() { return boss; }, get run() { return run; }, save, stats: () => stats, player, obstacles,
     forceUpgrade: () => { passedCount = Math.ceil((passedCount + 1) / UPGRADE_EVERY) * UPGRADE_EVERY; openUpgradeMenu(); },
     forceBoss: () => { for (const o of obstacles) disposeObstacle(o); obstacles.length = 0; passedCount = nextBossAt; spawnIndex = nextBossAt; phase = 'bossWarn'; phaseTimer = 0.2; Music.setIntensity(2); },
-    damageBoss: n => damageBoss(n, boss.x, boss.y), chooseUpgrade
+    damageBoss: n => damageBoss(n, boss.x, boss.y), chooseUpgrade, setType: t => { forceType = t; }
   };
 }
 </script>
