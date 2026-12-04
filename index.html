@@ -135,7 +135,7 @@
   #goScore{font-family:var(--orb);font-weight:900;font-size:64px;color:#fff;text-shadow:0 0 16px var(--cyan);line-height:1.1}
   #goNew{font-family:var(--orb);font-weight:700;letter-spacing:4px;color:var(--gold);text-shadow:0 0 12px var(--gold);animation:pulse .5s infinite alternate;margin-bottom:4px}
   #goBest{font-family:var(--orb);font-size:14px;letter-spacing:3px;color:var(--gold);margin-bottom:14px}
-  .stats{display:grid;grid-template-columns:repeat(6,auto);gap:6px 22px;justify-content:center;margin-bottom:14px}
+  .stats{display:grid;grid-template-columns:repeat(5,auto);gap:6px 22px;justify-content:center;margin-bottom:14px}
   .stats div{font-size:13px;letter-spacing:2px;color:#9ab;text-transform:uppercase}
   .stats b{display:block;font-family:var(--orb);font-size:22px;color:#fff}
   .earn{margin:0 auto 14px;padding:10px 18px;border-radius:12px;border:1px solid rgba(199,125,255,.55);background:rgba(60,20,90,.3);display:inline-block}
@@ -192,27 +192,6 @@
   .buyBtn:disabled{opacity:.45;cursor:default}
   .buyBtn.selBtn{border-color:var(--cyan);background:rgba(0,240,255,.12)}
   .buyBtn.cant{border-color:#555;color:#aaa}
-  #polPanel{position:absolute;right:16px;bottom:14px;display:flex;align-items:center;gap:12px;--pc:#00e5ff}
-  #polPanel.pm{--pc:#ff2bd6}
-  .polInfo{text-align:right}
-  .polName{font-family:var(--orb);font-weight:900;font-size:14px;letter-spacing:3px;color:var(--pc);text-shadow:0 0 10px var(--pc)}
-  .energy{display:flex;gap:3px;margin-top:5px;justify-content:flex-end}
-  .energy i{width:11px;height:14px;border-radius:2px;background:rgba(255,255,255,.12);transition:background .1s}
-  .energy i.on{background:var(--pc);box-shadow:0 0 8px var(--pc)}
-  .polKeys{font-size:12px;letter-spacing:1px;color:#9ab;margin-top:4px}
-  .polOrb,.relBtn{pointer-events:auto;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;transition:transform .08s,box-shadow .15s;touch-action:none}
-  .polOrb{width:66px;height:66px;font-size:26px;border:3px solid var(--pc);background:radial-gradient(circle,rgba(255,255,255,.9) 0 10%,var(--pc) 32%,rgba(5,0,20,.7) 72%);box-shadow:0 0 24px var(--pc)}
-  .relBtn{width:50px;height:50px;font-size:22px;border:2px solid rgba(255,194,61,.4);background:rgba(20,10,0,.6);opacity:.45}
-  .relBtn.ready{opacity:1;border-color:var(--gold);box-shadow:0 0 18px var(--gold);animation:pulse .5s infinite alternate}
-  .polOrb:active,.relBtn:active{transform:scale(.9)}
-  #polPanel.flip .polOrb{animation:flip .25s ease-out}
-  @keyframes flip{0%{transform:scale(1.35) rotate(-90deg)}100%{transform:none}}
-  .cdots{display:flex;gap:6px;margin:5px 0}
-  .cdots i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.3)}
-  #tip{position:absolute;top:19%;left:50%;transform:translateX(-50%);font-family:var(--orb);font-size:17px;letter-spacing:2px;color:#fff;text-align:center;
-    background:rgba(5,0,20,.72);border:1px solid rgba(255,194,61,.6);border-radius:12px;padding:12px 20px;box-shadow:0 0 20px rgba(255,194,61,.25);transition:opacity .4s;max-width:92vw}
-  #tip small{display:block;font-family:'Rajdhani',sans-serif;font-size:16px;letter-spacing:1px;color:#fde;margin-top:4px}
-  #tip.off{opacity:0}
   #err{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:20px;z-index:50;background:#05010d}
 
   @media (max-width:700px){
@@ -228,14 +207,7 @@
     #buffs{max-width:50vw}
     .stats{grid-template-columns:repeat(3,auto)}
     .bigBtn{min-width:200px;font-size:18px;padding:11px 24px}
-    #bossBar{top:118px;width:90vw}
-    #polPanel{right:10px;bottom:12px;flex-wrap:wrap;width:160px;justify-content:flex-end;gap:8px}
-    .polInfo{width:100%}
-    .polKeys{display:none}
-    .polOrb{width:76px;height:76px}
-    .relBtn{width:60px;height:60px}
-    #progressWrap{bottom:120px}
-    #buffs{max-width:44vw}
+    #bossBar{top:auto;bottom:22px;width:86vw}
     .shopGrid{grid-template-columns:1fr 1fr}
   }
 </style>
@@ -251,7 +223,7 @@
     <div id="wave">ONDA 1</div>
     <div id="gemHud"><i>◆</i> <span id="gemVal">0</span></div>
   </div>
-  <div id="combo"><div class="cn"><span id="comboN">0</span> CHAIN</div><div class="cdots" id="cdots"><i></i><i></i><i></i></div><div class="cm" id="comboM"></div></div>
+  <div id="combo"><div class="cn">COMBO <span id="comboN">0</span></div><div class="cm">×<span id="comboM">1</span> PONTOS</div><div class="cbar"><div id="comboBar"></div></div></div>
   <div id="bossBar" class="hidden">
     <div id="bossName">BOSS</div>
     <div id="bossTitle"></div>
@@ -272,12 +244,6 @@
   </div>
   <div id="buffs"></div>
   <div id="hint">ESPAÇO / CLIQUE PARA SUBIR<br><small style="font-size:11px;letter-spacing:2px;opacity:.8">O DISPARO É AUTOMÁTICO</small></div>
-  <div id="tip" class="off"></div>
-  <div id="polPanel">
-    <div class="polInfo"><div class="polName" id="polName">CIANO</div><div class="energy" id="energy"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="polKeys">SHIFT/X cor · E descarga</div></div>
-    <button id="btnRelease" class="relBtn" title="Descarga de energia (E)">⚡</button>
-    <button id="btnPol" class="polOrb" title="Trocar de cor (Shift / X / botão direito)">⇄</button>
-  </div>
 </div>
 <div id="banner"></div>
 <div id="damageFlash"></div>
@@ -296,8 +262,6 @@
     <ul class="howto">
       <li><b>ESPAÇO / CLIQUE / TOQUE</b> para subir · disparo automático</li>
       <li>Destrói <span class="red">blocos vermelhos</span> e <span class="pink">inimigos</span>, apanha <span class="gm">◆ cristais</span></li>
-      <li><b>SHIFT / X / BOTÃO DIREITO</b> muda de cor: <b style="color:var(--cyan)">absorves</b> as balas da tua cor e causas <b>2× dano</b> à cor oposta</li>
-      <li><b>Barreiras</b> só deixam passar a mesma cor · <b>E</b> descarrega a energia em lasers · 3 abates da mesma cor = <b>CHAIN</b></li>
       <li><b>Upgrade</b> a cada 5 obstáculos · <span class="red">BOSS</span> a cada 15</li>
       <li>Gasta cristais no <b>Hangar</b>: novas naves e melhorias permanentes</li>
       <li><b>P</b> pausa · <b>R</b> reinício rápido · <b>M</b> som · <b>N</b> música</li>
@@ -354,7 +318,6 @@
       <div>Blocos<b id="stBlocks">0</b></div>
       <div>Bosses<b id="stBosses">0</b></div>
       <div>Onda<b id="stWave">1</b></div>
-      <div>Chain máx.<b id="stChain">0</b></div>
     </div>
     <div class="earn" id="goEarn"></div>
     <div id="goBuffs"></div>
@@ -391,8 +354,6 @@ const $ = id => document.getElementById(id);
 const clamp = THREE.MathUtils.clamp;
 const rand = (a, b) => a + Math.random() * (b - a);
 const hexCss = c => '#' + c.toString(16).padStart(6, '0');
-const POL = [0x00e5ff, 0xff2bd6], POL_NAME = ['CIANO', 'MAGENTA'];
-const isTouch = matchMedia('(pointer: coarse)').matches;
 
 /* =====================================================================
    GRAVAÇÃO (progressão entre partidas)
@@ -796,13 +757,6 @@ const Sfx = {
       case 'pick': this.tone('square', 660, 1320, 0.15, 0.09); this.tone('sine', 990, 1980, 0.25, 0.09, 0.06); break;
       case 'buy': [784, 988, 1175, 1568].forEach((f, i) => this.tone('square', f, f, 0.12, 0.07, i * 0.06)); break;
       case 'deny': this.tone('square', 200, 140, 0.18, 0.08); break;
-      case 'switch': this.tone('sine', player.pol ? 520 : 780, player.pol ? 300 : 1300, 0.09, 0.12); this.tone('triangle', player.pol ? 260 : 1560, player.pol ? 200 : 2000, 0.06, 0.05); break;
-      case 'absorb': if (this.throttle('absorb', 28)) return; this.tone('sine', 1900 + Math.random() * 400, 2600, 0.05, 0.045); break;
-      case 'release': this.tone('sawtooth', 200, 1800, 0.35, 0.1); this.noise(0.4, 0.2, 8000, 1000); break;
-      case 'chain': { const f = 520 * Math.pow(1.12, Math.min(run ? run.chain : 1, 12)); [1, 1.25, 1.5, 2].forEach((m, i) => this.tone('square', f * m, f * m, 0.1, 0.07, i * 0.05)); break; }
-      case 'chainBreak': this.tone('square', 300, 150, 0.2, 0.06); break;
-      case 'tune': this.tone('triangle', 880, 1760, 0.15, 0.08); break;
-      case 'nova': this.noise(0.35, 0.25, 7000, 400); this.tone('sine', 1500, 300, 0.3, 0.1); break;
       case 'death': this.noise(0.9, 0.5, 3000, 60); this.tone('sawtooth', 440, 30, 0.9, 0.2); break;
       case 'revive': [392, 523, 659, 784, 1046].forEach((f, i) => this.tone('triangle', f, f * 1.02, 0.25, 0.14, i * 0.08)); break;
       case 'alarm': for (let i = 0; i < 4; i++) { this.tone('square', 880, 870, 0.22, 0.07, i * 0.5); this.tone('square', 660, 650, 0.22, 0.07, i * 0.5 + 0.25); } break;
@@ -865,8 +819,6 @@ const SHIPS = [
     mod: s => { s.size *= 0.8; s.fireRate *= 1.35; s.damage *= 0.75; } },
   { id: 'cometa', name: 'Cometa', desc: 'Começa com 2 projéteis. Gravidade 10% mais forte.', cost: 400, color: 0xff6a3d, accent: 0x00e5ff,
     mod: s => { s.projectiles += 1; s.gravity *= 1.1; s.flap *= 1.05; } },
-  { id: 'prisma', name: 'Prisma', desc: 'Começa com metade da energia e absorve +50% de energia.', cost: 550, color: 0xb26bff, accent: 0x00e5ff,
-    mod: s => { s.reactor *= 1.5; s.startEnergy = 50; } },
   { id: 'fenix', name: 'Fénix', desc: 'Renasce uma vez por partida, com escudo e invulnerabilidade.', cost: 700, color: 0xff2b5a, accent: 0xffc23d,
     mod: s => { s.revive += 1; } }
 ];
@@ -932,17 +884,6 @@ const shieldMat = new THREE.ShaderMaterial({
 });
 const shieldBubble = new THREE.Mesh(new THREE.SphereGeometry(1.25, 32, 20), shieldMat);
 playerGroup.add(shieldBubble);
-const polAuraMat = shieldMat.clone();
-polAuraMat.uniforms.uColor.value = new THREE.Color(POL[0]);
-const polAura = new THREE.Mesh(new THREE.SphereGeometry(1.02, 32, 20), polAuraMat);
-playerGroup.add(polAura);
-function updatePolarityLook() {
-  const c = POL[player.pol];
-  ring.material.color.set(c);
-  polAuraMat.uniforms.uColor.value.set(c);
-  trailColor.set(c);
-  playerLight.color.set(c);
-}
 
 // Drones de apoio (upgrade)
 const supportDrones = [];
@@ -969,10 +910,9 @@ function applyShipLook() {
   finMat.emissive.copy(a);
   playerLight.color.copy(c);
   trailColor.copy(c); trailAccent.copy(a);
-  updatePolarityLook();
 }
 
-const player = { y: 0, vy: 0, invuln: 0, safe: 0, fireTimer: 0, visScale: 1, pol: 0, polCd: 0, novaCd: 0, energy: 0, polFlash: 0 };
+const player = { y: 0, vy: 0, invuln: 0, safe: 0, fireTimer: 0, visScale: 1 };
 
 /* =====================================================================
    OBSTÁCULOS
@@ -997,23 +937,6 @@ const enemyShellGeo = new THREE.OctahedronGeometry(1.0, 0);
 const eyeGeo = new THREE.SphereGeometry(0.2, 12, 10);
 const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
-const eyeMatShooter = new THREE.MeshBasicMaterial({ color: 0xffa020 });
-const gateVS = `varying vec2 vUv; varying vec3 vP; void main(){ vUv = uv; vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
-const gateFS = `
-  uniform vec3 uColor; uniform float uTime; uniform float uFlash; uniform float uH;
-  varying vec2 vUv; varying vec3 vP;
-  void main(){
-    float s = 0.5 + 0.5 * sin(vP.y * uH * 5.0 - uTime * 7.0);
-    float edge = max(abs(vUv.x - 0.5), abs(vUv.y - 0.5)) * 2.0;
-    float rim = smoothstep(0.75, 1.0, edge);
-    vec3 c = uColor * (0.35 + 0.5 * s + rim * 1.2) + vec3(uFlash);
-    gl_FragColor = vec4(c, 0.22 + 0.28 * s + rim * 0.5 + uFlash * 0.4);
-  }`;
-function makeGateMat(col, h) {
-  return new THREE.ShaderMaterial({ uniforms: { uColor: { value: new THREE.Color(col) }, uTime: { value: 0 }, uFlash: { value: 0 }, uH: { value: h } },
-    vertexShader: gateVS, fragmentShader: gateFS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-}
-
 const obstacles = [];
 let spawnIndex = 0, lastGapY = 0;
 
@@ -1037,21 +960,17 @@ function makePillarHalf(top, gap, pm) {
 function spawnObstacle(x) {
   const d = passedCount;
   const idx = spawnIndex++;
-  const domPol = Math.floor(idx / UPGRADE_EVERY) % 2;
   let type = 'normal';
   if (idx === 1) type = 'blocks';
   else if (idx === 3) type = 'enemy';
-  else if (idx === 6) type = 'gate';
   else if (idx >= 2) {
     const r = Math.random();
-    const pG = idx >= 7 ? Math.min(0.14 + d * 0.004, 0.24) : 0;
-    const pB = Math.min(0.22 + d * 0.01, 0.36), pE = Math.min(0.2 + d * 0.012, 0.38);
-    if (r < pG) type = 'gate'; else if (r < pG + pB) type = 'blocks'; else if (r < pG + pB + pE) type = 'enemy';
+    const pB = Math.min(0.24 + d * 0.01, 0.4), pE = Math.min(0.18 + d * 0.012, 0.4);
+    if (r < pB) type = 'blocks'; else if (r < pB + pE) type = 'enemy';
   }
   let gap = Math.max(4.3, 6.3 - d * 0.04) * stats.gapMult;
   if (type === 'enemy') gap += 1.3;
   if (type === 'blocks') gap += 0.3;
-  if (type === 'gate') gap += 0.4;
   gap = Math.min(gap, 9.5);
 
   let moveAmp = 0;
@@ -1071,7 +990,7 @@ function spawnObstacle(x) {
   group.add(makePillarHalf(false, gap, pm));
   scene.add(group);
 
-  const o = { group, x, baseY: gy, gy, gap, passed: false, blocks: [], enemies: [], gates: [], moveAmp, moveSpeed: rand(1, 2), phase: rand(0, 6.28), minClear: 99 };
+  const o = { group, x, baseY: gy, gy, gap, passed: false, blocks: [], enemies: [], moveAmp, moveSpeed: rand(1, 2), phase: rand(0, 6.28), minClear: 99 };
 
   if (type === 'blocks') {
     const full = idx === 1 ? false : Math.random() < 0.6;
@@ -1091,35 +1010,21 @@ function spawnObstacle(x) {
       o.blocks.push({ mesh, mat, ly, hh: bh / 2, hp, maxHp: hp, flash: 0, dead: false, sy: bh * 0.9 });
     }
   } else if (type === 'enemy') {
-    const shooter = idx === 3 || (d >= 3 && Math.random() < Math.min(0.4 + (d - 3) * 0.02, 0.75));
-    const pol = idx === 3 ? 0 : (Math.random() < 0.7 ? domPol : 1 - domPol);
-    const col = POL[pol];
+    const shooter = d >= 7 && Math.random() < Math.min(0.35 + (d - 7) * 0.02, 0.7);
+    const col = shooter ? 0xff7a1a : 0xff1fb4;
     const mat = new THREE.MeshStandardMaterial({ color: 0x2a0020, emissive: col, emissiveIntensity: 1.0, flatShading: true, metalness: 0.3, roughness: 0.4 });
     const body = new THREE.Group();
     const mesh = new THREE.Mesh(enemyGeo, mat);
     body.add(mesh);
     const shellM = new THREE.Mesh(enemyShellGeo, new THREE.MeshBasicMaterial({ color: col, wireframe: true, transparent: true, opacity: 0.6 }));
     body.add(shellM);
-    const eye = new THREE.Mesh(eyeGeo, shooter ? eyeMatShooter : eyeMat);
+    const eye = new THREE.Mesh(eyeGeo, eyeMat);
     eye.position.set(-0.5, 0, 0.12);
     body.add(eye);
     group.add(body);
     const hp = 3 + Math.floor(d / 7);
     o.enemies.push({ body, mesh, shell: shellM, mat, hp, maxHp: hp, flash: 0, dead: false, shooter,
-      amp: Math.max(0.3, gap / 2 - 1.0), speed: rand(1.4, 2.3) + d * 0.015, t: rand(0, 6.28), ly: 0, fireCd: rand(1.2, 2.4), color: col, pol });
-  } else if (type === 'gate') {
-    const split = idx !== 6 && d >= 10 && Math.random() < 0.45;
-    const parts = [];
-    if (split) { const pa = Math.random() < 0.5 ? 0 : 1; parts.push([0, gap / 2, pa], [-gap / 2, 0, 1 - pa]); }
-    else parts.push([-gap / 2, gap / 2, idx === 6 ? 1 : (Math.random() < 0.5 ? 0 : 1)]);
-    for (const [y0, y1, pol] of parts) {
-      const mat = makeGateMat(POL[pol], y1 - y0);
-      const mesh = new THREE.Mesh(blockGeo, mat);
-      mesh.scale.set(1.1, y1 - y0, 1.8);
-      mesh.position.y = (y0 + y1) / 2;
-      group.add(mesh);
-      o.gates.push({ mesh, mat, y0, y1, pol, flash: 0, tuned: false });
-    }
+      amp: Math.max(0.3, gap / 2 - 1.0), speed: rand(1.4, 2.3) + d * 0.015, t: rand(0, 6.28), ly: 0, fireCd: rand(1.2, 2.4), color: col });
   }
   obstacles.push(o);
   return o;
@@ -1128,7 +1033,6 @@ function disposeObstacle(o) {
   scene.remove(o.group);
   for (const b of o.blocks) b.mat.dispose();
   for (const e of o.enemies) { e.mat.dispose(); e.shell.material.dispose(); }
-  for (const g of o.gates) g.mat.dispose();
 }
 
 /* =====================================================================
@@ -1138,8 +1042,6 @@ const bulletGeo = new THREE.SphereGeometry(0.16, 10, 8);
 const bulletMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.95, 0.45) });
 const bulletMatExp = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.55, 0.15) });
 const bulletMatDrone = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.5, 0.9) });
-const bulletMatPol = POL.map(c => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).lerp(new THREE.Color(1, 1, 1), 0.45) }));
-const laserMatPol = POL.map(c => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).lerp(new THREE.Color(1, 1, 1), 0.25).multiplyScalar(1.4) }));
 const eBulletGeo = new THREE.SphereGeometry(0.26, 12, 10);
 const eMatCache = new Map();
 const eMat = col => { if (!eMatCache.has(col)) eMatCache.set(col, new THREE.MeshBasicMaterial({ color: col })); return eMatCache.get(col); };
@@ -1150,21 +1052,18 @@ function poolGet(pool, geo, mat) {
   m.material = mat; m.visible = true; m.scale.set(1, 1, 1); m.rotation.set(0, 0, 0);
   return m;
 }
-function spawnBullet(x, y, a, dmg, mat, opts = {}) {
+function spawnBullet(x, y, a, dmg, mat) {
   const mesh = poolGet(bulletPool, bulletGeo, mat);
-  if (opts.laser) mesh.scale.set(4.2, 1.4, 1.4);
-  else mesh.scale.set(2.6, 1, 1).multiplyScalar(stats.bulletScale);
+  mesh.scale.set(2.6, 1, 1).multiplyScalar(stats.bulletScale);
   mesh.position.set(x, y, 0);
   mesh.rotation.z = a;
-  const sp = opts.speed || stats.bulletSpeed;
-  bullets.push({ mesh, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, pierce: opts.laser ? 0 : stats.pierce, hit: new Set(), life: opts.life || 2.2, dmg,
-    pol: player.pol, laser: !!opts.laser });
+  bullets.push({ mesh, x, y, vx: Math.cos(a) * stats.bulletSpeed, vy: Math.sin(a) * stats.bulletSpeed, pierce: stats.pierce, hit: new Set(), life: 2.2, dmg });
 }
 function fire() {
   const n = stats.projectiles;
   const step = n > 1 ? Math.min(0.11, 0.36 / (n - 1)) : 0;
   const sc = player.visScale;
-  const mat = stats.explosive ? bulletMatExp : bulletMatPol[player.pol];
+  const mat = stats.explosive ? bulletMatExp : bulletMat;
   for (let i = 0; i < n; i++) {
     const a = (i - (n - 1) / 2) * step;
     spawnBullet(PLAYER_X + 0.8 * sc, player.y + Math.sin(a) * 0.4, a, stats.damage, mat);
@@ -1184,7 +1083,7 @@ function spawnEBullet(x, y, vx, vy, col = 0xff4030, opts = {}) {
   mesh.scale.setScalar(sc);
   mesh.position.set(x, y, 0);
   eBullets.push({ mesh, x, y, vx, vy, vy0: vy, life: opts.life || 6, r: 0.26 * sc, sc, col,
-    wave: opts.wave || 0, freq: opts.freq || 5, t: opts.phase || 0, homing: opts.homing || 0, hp: opts.hp || 1, pol: opts.pol ?? null });
+    wave: opts.wave || 0, freq: opts.freq || 5, t: opts.phase || 0, homing: opts.homing || 0, hp: opts.hp || 1 });
 }
 function removeEBullet(i) { const b = eBullets[i]; b.mesh.visible = false; eBulletPool.push(b.mesh); eBullets.splice(i, 1); }
 
@@ -1255,17 +1154,11 @@ const UPGRADES = [
   { id: 'gap', name: 'Aberturas +12%', desc: 'Os próximos pilares têm aberturas maiores.', icon: '⇕', rarity: 'raro', max: 3, apply: s => s.gapMult *= 1.12 },
   { id: 'slow', name: 'Dilatação Temporal', desc: 'O mundo move-se 10% mais devagar.', icon: '⧗', rarity: 'raro', max: 2, apply: s => s.slow *= 0.9 },
   { id: 'bspeed', name: 'Projéteis Velozes', desc: '+40% velocidade e projéteis maiores.', icon: '➤', rarity: 'comum', max: 3, apply: s => { s.bulletSpeed *= 1.4; s.bulletScale *= 1.15; } },
-  { id: 'absorb', name: 'Absorção Ampla', desc: 'Raio de absorção das balas da tua cor +35%.', icon: '◎', rarity: 'comum', max: 2, apply: s => s.absorbR += 0.35 },
-  { id: 'reactor', name: 'Reator', desc: '+50% de energia por cada bala absorvida.', icon: '⚛', rarity: 'comum', max: 3, apply: s => s.reactor *= 1.5 },
-  { id: 'polar', name: 'Contra-Polaridade', desc: 'Mais 0,5× de dano à cor oposta (base 2×).', icon: '◐', rarity: 'raro', max: 2, apply: s => s.polBonus += 0.5 },
-  { id: 'converter', name: 'Conversor', desc: 'Cada 40 balas absorvidas geram 1 escudo.', icon: '⬣', rarity: 'epico', max: 1, apply: s => s.converter = true },
-  { id: 'nova', name: 'Inversão Explosiva', desc: 'Ao trocar de cor, destróis as balas da cor oposta à tua volta (recarga 3 s).', icon: '✹', rarity: 'epico', max: 1, apply: s => s.flipNova = true },
   { id: 'regen', name: 'Escudo Regenerativo', desc: 'Ganha 1 escudo a cada 10 obstáculos e após cada boss.', icon: '♻', rarity: 'epico', max: 1, apply: s => s.regen = true }
 ];
 function baseStats() {
   return { projectiles: 1, size: 1, shield: 0, fireRate: 3.2, gravity: 38, flap: 13, damage: 1, pierce: 0, explosive: 0,
-    homing: 0, gapMult: 1, slow: 1, bulletSpeed: 26, bulletScale: 1, regen: false, crit: 0, drones: 0, revive: 0,
-    absorbR: 1.25, reactor: 1, polBonus: 2, converter: false, flipNova: false, startEnergy: 0 };
+    homing: 0, gapMult: 1, slow: 1, bulletSpeed: 26, bulletScale: 1, regen: false, crit: 0, drones: 0, revive: 0 };
 }
 
 /* =====================================================================
@@ -1290,8 +1183,7 @@ const lasers = [], minions = [];
 const ui = {
   hud: $('hud'), score: $('score'), bestVal: $('bestVal'), wave: $('wave'), shields: $('shields'), pips: [...$('pips').children],
   buffs: $('buffs'), hint: $('hint'), banner: $('banner'), flash: $('damageFlash'), floats: $('floats'), gemVal: $('gemVal'), gemHud: $('gemHud'),
-  combo: $('combo'), comboN: $('comboN'), comboM: $('comboM'), cdots: [...$('cdots').children], progress: $('progressWrap'),
-  polPanel: $('polPanel'), polName: $('polName'), energyEls: [...$('energy').children], btnRelease: $('btnRelease'), tip: $('tip'),
+  combo: $('combo'), comboN: $('comboN'), comboM: $('comboM'), comboBar: $('comboBar'), progress: $('progressWrap'),
   bossBar: $('bossBar'), bossFill: $('bossFill'), bossGhost: $('bossGhost'),
   menu: $('menu'), hangar: $('hangar'), upgrade: $('upgradeMenu'), pause: $('pauseMenu'), over: $('gameOver'), cards: $('cards')
 };
@@ -1322,46 +1214,14 @@ function updateHUD(force = false) {
   if (force || lastShown.wave !== w) { ui.wave.textContent = w; lastShown.wave = w; }
   if (run && (force || lastShown.gems !== run.gems)) { ui.gemVal.textContent = run.gems; if (gemBump) bump(ui.gemHud); gemBump = false; lastShown.gems = run.gems; }
   if (run) {
-    const key = run.chain + '|' + run.chainCount + '|' + run.chainColor;
-    if (force || lastShown.chain !== key) {
-      lastShown.chain = key;
-      ui.combo.classList.toggle('on', run.chain > 0 || run.chainCount > 0);
-      ui.comboN.textContent = run.chain;
-      const cc = hexCss(POL[run.chainColor]);
-      ui.cdots.forEach((d, i) => {
-        const f = i < run.chainCount;
-        d.style.background = f ? cc : 'transparent';
-        d.style.borderColor = f ? cc : 'rgba(255,255,255,.3)';
-        d.style.boxShadow = f ? '0 0 8px ' + cc : 'none';
-      });
-      ui.comboM.textContent = 'PRÓXIMO +' + chainBonus(run.chain + 1);
+    const on = run.combo >= 3;
+    ui.combo.classList.toggle('on', on);
+    if (on) {
+      ui.comboN.textContent = run.combo;
+      ui.comboM.textContent = comboMult().toFixed(1);
+      ui.comboBar.style.width = (run.comboTimer / 2.6 * 100) + '%';
     }
   }
-  updatePolHUD(force);
-}
-function updatePolHUD(force) {
-  const key = player.pol + '|' + Math.floor(player.energy / 10);
-  if (!force && lastShown.pol === key) return;
-  lastShown.pol = key;
-  ui.polPanel.classList.toggle('pm', player.pol === 1);
-  ui.polName.textContent = POL_NAME[player.pol];
-  const segs = Math.floor(player.energy / 10);
-  ui.energyEls.forEach((el, i) => el.classList.toggle('on', i < segs));
-  ui.btnRelease.classList.toggle('ready', segs >= 1);
-}
-const TIPS = {
-  pol: (isTouch ? '⇄ TOCA NO BOTÃO DE COR' : '⇄ SHIFT / X / BOTÃO DIREITO — MUDA DE COR') + '<small>Absorves as balas da tua cor · causas 2× dano à cor oposta</small>',
-  gate: 'BARREIRA DE ENERGIA<small>Só deixa passar a nave da <b>mesma cor</b></small>',
-  energy: '⚡ ENERGIA PRONTA<small>' + (isTouch ? 'Toca em ⚡' : 'Carrega em E') + ' para disparar lasers teleguiados</small>',
-  chain: 'CHAIN<small>Destrói 3 inimigos da mesma cor seguidos para ganhar um bónus que duplica</small>'
-};
-let tipTimer = 0;
-function tip(id) {
-  if (!run || run.tips[id] || save.totals.runs >= 4) return;
-  run.tips[id] = true;
-  ui.tip.innerHTML = TIPS[id];
-  ui.tip.classList.remove('off');
-  tipTimer = 4.5;
 }
 function buffChipsHTML() {
   return UPGRADES.filter(u => levels[u.id]).map(u => `<span class="chip" title="${u.name}">${u.icon} <b>${u.id === 'shield' ? '+' + levels[u.id] : 'NV' + levels[u.id]}</b></span>`).join('');
@@ -1440,13 +1300,11 @@ function startGame() {
     const u = pool[Math.floor(Math.random() * pool.length)];
     u.apply(stats); levels[u.id] = 1;
   }
-  run = { gems: 0, chain: 0, chainCount: 0, chainColor: 0, maxChain: 0, absorbed: 0, tips: {}, rerolls: perkLv('reroll'), banked: false, bosses: 0, earned: null };
-  ui.tip.classList.add('off'); tipTimer = 0;
+  run = { gems: 0, combo: 0, comboTimer: 0, rerolls: perkLv('reroll'), banked: false, bosses: 0, earned: null };
   score = 0; passedCount = 0; kills = { enemies: 0, blocks: 0 };
   phase = 'run'; phaseTimer = 0; bossCount = 0; nextBossAt = BOSS_EVERY;
   spawnIndex = 0; lastGapY = 0; gameTime = 0; shake = 0; timeRamp = 0; slowMo = 0; flaps = 0; hintTimer = 4;
   player.y = 0; player.vy = 7; player.invuln = 0; player.safe = 0; player.fireTimer = 0.25; player.visScale = stats.size;
-  player.pol = 0; player.polCd = 0; player.novaCd = 0; player.polFlash = 0; player.energy = stats.startEnergy;
   playerGroup.visible = true;
   applyShipLook();
   spawnObstacle(22);
@@ -1538,93 +1396,10 @@ function togglePause() {
 }
 
 function addScore(n, x, y, cls) { score += n; if (x !== undefined) floatText(x, y, '+' + n, cls); }
-function chainBonus(n) { return Math.min(10240, 20 * Math.pow(2, n - 1)); }
-function onKill(points, x, y, cls, pol) {
-  addScore(points, x, y, cls);
-  if (pol === undefined || pol === null) return;
-  if (run.chainCount > 0 && pol !== run.chainColor) {
-    if (run.chain > 0) { floatText(x, y + 1.2, 'CHAIN QUEBRADA', 'red'); Sfx.play('chainBreak'); }
-    run.chain = 0; run.chainCount = 0;
-  }
-  run.chainColor = pol;
-  run.chainCount++;
-  if (run.chainCount === 2) tip('chain');
-  if (run.chainCount >= 3) {
-    run.chainCount = 0;
-    run.chain++;
-    run.maxChain = Math.max(run.maxChain, run.chain);
-    const bonus = chainBonus(run.chain);
-    addScore(bonus);
-    floatText(x, y + 1.6, `${run.chain} CHAIN +${bonus}`, 'big', 1.2);
-    Sfx.play('chain');
-  }
-}
-function polMul(bp, tp) { return tp == null ? 1 : (bp !== tp ? stats.polBonus : 1); }
-function echo(x, y, pol) {
-  if (pol !== player.pol || passedCount < 5 || state !== 'playing') return;
-  const n = 3 + Math.min(4, Math.floor(passedCount / 15));
-  const base = Math.atan2(player.y - y, PLAYER_X - x);
-  for (let i = 0; i < n; i++) {
-    const a = base + (i - (n - 1) / 2) * 0.22;
-    spawnEBullet(x, y, Math.cos(a) * 7.5, Math.sin(a) * 7.5, POL[pol], { pol, scale: 0.8 });
-  }
-}
-function gainEnergy(n) {
-  const before = player.energy;
-  player.energy = Math.min(100, player.energy + n * stats.reactor);
-  if (before < 10 && player.energy >= 10) tip('energy');
-}
-function absorbBullet(b) {
-  gainEnergy(b.sc > 1.2 ? 8 : 3);
-  score += 1;
-  run.absorbed++;
-  _c1.set(POL[player.pol]);
-  for (let k = 0; k < 5; k++) emit(b.x, b.y, 0, (PLAYER_X - b.x) * 3 + rand(-2, 2), (player.y - b.y) * 3 + rand(-2, 2), 0, _c1, 0.3, 0.22, 0, 2);
-  player.polFlash = 1;
-  Sfx.play('absorb');
-  if (stats.converter && run.absorbed % 40 === 0 && stats.shield < 5) {
-    stats.shield++;
-    floatText(PLAYER_X, player.y + 1.3, '+ESCUDO', 'blue');
-    Sfx.play('shieldUp');
-  }
-}
-function switchPolarity() {
-  if (state !== 'playing' || player.polCd > 0) return;
-  player.pol = 1 - player.pol;
-  player.polCd = 0.12;
-  player.polFlash = 1;
-  updatePolarityLook();
-  shockRing(PLAYER_X, player.y, POL[player.pol], 1.9, 0.25);
-  _c1.set(POL[player.pol]);
-  for (let i = 0; i < 14; i++) {
-    const a = Math.random() * 6.283;
-    emit(PLAYER_X + Math.cos(a) * 0.9, player.y + Math.sin(a) * 0.9, 0, Math.cos(a) * 3, Math.sin(a) * 3, 0, _c1, 0.3, 0.25, 0, 3);
-  }
-  Sfx.play('switch');
-  ui.polPanel.classList.remove('flip'); void ui.polPanel.offsetWidth; ui.polPanel.classList.add('flip');
-  if (stats.flipNova && player.novaCd <= 0) {
-    player.novaCd = 3;
-    for (let i = eBullets.length - 1; i >= 0; i--) {
-      const b = eBullets[i];
-      if (b.pol !== player.pol && (b.x - PLAYER_X) ** 2 + (b.y - player.y) ** 2 < 22) { sparks(b.x, b.y, b.col, 4); removeEBullet(i); }
-    }
-    shockRing(PLAYER_X, player.y, 0xffffff, 4.7, 0.4);
-    Sfx.play('nova');
-  }
-  updatePolHUD();
-}
-function releaseEnergy() {
-  if (state !== 'playing' || player.energy < 10) return;
-  const n = Math.min(10, Math.floor(player.energy / 10));
-  player.energy -= n * 10;
-  for (let i = 0; i < n; i++) {
-    const a = n === 1 ? 0 : -1.2 + 2.4 * i / (n - 1);
-    spawnBullet(PLAYER_X + 0.5, player.y, a, stats.damage * 4, laserMatPol[player.pol], { laser: true, speed: 18, life: 3 });
-  }
-  shockRing(PLAYER_X, player.y, POL[player.pol], 3, 0.35);
-  addShake(0.25);
-  Sfx.play('release');
-  updatePolHUD();
+function comboMult() { return run ? Math.min(4, 1 + Math.floor(run.combo / 5) * 0.5) : 1; }
+function onKill(points, x, y, cls) {
+  run.combo++; run.comboTimer = 2.6;
+  addScore(Math.round(points * comboMult()), x, y, cls);
 }
 
 function die() {
@@ -1654,7 +1429,6 @@ function showGameOver() {
   $('stBlocks').textContent = kills.blocks;
   $('stBosses').textContent = run.bosses;
   $('stWave').textContent = waveNum();
-  $('stChain').textContent = run.maxChain;
   $('goEarn').innerHTML = `<div class="tot">+${e.total} <i>◆</i></div>
     <div class="br">Recolhidos ${e.gems} · Bónus de pontos ${e.scoreBonus}${e.greed > 1 ? ' · Ganância ×' + e.greed.toFixed(2) : ''}</div>
     <div class="br">Total: <b style="color:#fff">${save.crystals} ◆</b>${canAffordSomething() ? ' · <span style="color:var(--gold)">Tens cristais para gastar no Hangar!</span>' : ''}</div>`;
@@ -1678,6 +1452,7 @@ function hitPlayer() {
     screenFlash('blue', 0.8);
     addShake(0.5);
     Sfx.play('shield');
+    run.combo = 0;
     updateHUD();
     return 'absorbed';
   }
@@ -1693,6 +1468,7 @@ function hitPlayer() {
     floatText(PLAYER_X, player.y + 1.5, 'RENASCER!', 'big', 1.4);
     screenFlash('gold', 1);
     Sfx.play('revive');
+    run.combo = 0;
     updateHUD();
     return 'absorbed';
   }
@@ -1865,16 +1641,11 @@ function startBoss() {
   const tier = Math.floor(n / BOSS_TYPES.length);
   const built = buildBoss(type);
   scene.add(built.g);
-  const pr = new THREE.Mesh(track(new THREE.TorusGeometry(type.shape.kind === 'circle' ? type.shape.r + 1.5 : 3.9, 0.11, 8, 90)),
-    track(new THREE.MeshBasicMaterial({ color: POL[0], transparent: true, opacity: 0.85 })));
-  pr.position.z = -0.3;
-  built.g.add(pr);
-  built.ex.polRing = pr;
   const base = type.baseHp * Math.pow(1.55, n);
-  const hp = Math.round((base * 0.6 + estimateDps() * (16 + n * 2) * 0.5) * 1.35);
+  const hp = Math.round(base * 0.6 + estimateDps() * (16 + n * 2) * 0.5);
   boss = Object.assign(built, {
     type, n, tier, x: SPAWN_X + 6, y: 0, targetX: Math.min(11, viewRight - 4), hp, maxHp: hp, t: 0, flash: 0,
-    state: 'enter', patternIdx: 0, patternTimer: 1.2, p2: false, pol: 0, ringPulse: 0, queue: [], deathTimer: 0, boomT: 0, charge: 0
+    state: 'enter', patternIdx: 0, patternTimer: 1.2, p2: false, queue: [], deathTimer: 0, boomT: 0, charge: 0
   });
   built.g.position.set(boss.x, 0, 0);
   phase = 'boss';
@@ -1897,8 +1668,8 @@ const PATTERNS = {
     for (let v = 0; v < volleys; v++) b.queue.push({ t: v * 0.4, fn: () => {
       const ms = bossMuzzles(), m = ms[v % ms.length];
       const n = 3 + b.tier + (b.p2 ? 2 : 0), sp = 10 + b.tier * 0.8;
-      const base = aimAt(m), pol = v % 2 ? 1 - b.pol : b.pol;
-      for (let i = 0; i < n; i++) { const a = base + (i - (n - 1) / 2) * 0.2; spawnEBullet(m.x, m.y, Math.cos(a) * sp, Math.sin(a) * sp, POL[pol], { pol }); }
+      const base = aimAt(m);
+      for (let i = 0; i < n; i++) { const a = base + (i - (n - 1) / 2) * 0.2; spawnEBullet(m.x, m.y, Math.cos(a) * sp, Math.sin(a) * sp, b.type.color); }
       Sfx.play('eshot');
     } });
     return volleys * 0.4 + 0.5;
@@ -1907,28 +1678,28 @@ const PATTERNS = {
     const bursts = b.p2 ? 3 : 2;
     for (let k = 0; k < bursts; k++) b.queue.push({ t: k * 0.65, fn: () => {
       const n = 13 + b.tier * 2, sp = 7.5 + b.tier * 0.6;
-      const gap = 3 + Math.floor(Math.random() * (n - 7)), pol = k % 2 ? 1 - b.pol : b.pol;
+      const gap = 3 + Math.floor(Math.random() * (n - 7));
       for (let i = 0; i < n; i++) {
         if (i === gap || i === gap + 1) continue;
         const a = Math.PI / 2 + (i / (n - 1)) * Math.PI + (k % 2) * 0.1;
-        spawnEBullet(b.x - 1, b.y, Math.cos(a) * sp, Math.sin(a) * sp, POL[pol], { pol });
+        spawnEBullet(b.x - 1, b.y, Math.cos(a) * sp, Math.sin(a) * sp, b.type.color);
       }
-      shockRing(b.x - 1, b.y, POL[pol], 3, 0.35);
+      shockRing(b.x - 1, b.y, b.type.color, 3, 0.35);
       Sfx.play('eshot');
     } });
     return bursts * 0.65 + 0.6;
   },
   minions(b) {
     const n = 3 + b.tier + (b.p2 ? 1 : 0);
-    for (let i = 0; i < n; i++) b.queue.push({ t: i * 0.38, fn: () => spawnMinion(b.x - 1.8, b.y + rand(-2.5, 2.5), Math.floor(i / 3) % 2 ? 1 - b.pol : b.pol) });
+    for (let i = 0; i < n; i++) b.queue.push({ t: i * 0.38, fn: () => spawnMinion(b.x - 1.8, b.y + rand(-2.5, 2.5)) });
     return n * 0.38 + 0.8;
   },
-  laser(b) { fireLaser(player.y, 1.0, b.pol); return 2.0; },
+  laser(b) { fireLaser(player.y, 1.0); return 2.0; },
   laser2(b) {
-    fireLaser(player.y, 0.9, b.pol);
+    fireLaser(player.y, 0.9);
     const other = player.y > 0 ? player.y - rand(3.2, 5) : player.y + rand(3.2, 5);
-    fireLaser(other, 0.9, 1 - b.pol);
-    b.queue.push({ t: 1.4, fn: () => fireLaser(player.y, 0.8, Math.random() < 0.5 ? 0 : 1) });
+    fireLaser(other, 0.9);
+    b.queue.push({ t: 1.4, fn: () => fireLaser(player.y, 0.8) });
     return 2.8;
   },
   stream(b) {
@@ -1936,8 +1707,7 @@ const PATTERNS = {
     for (let i = 0; i < n; i++) b.queue.push({ t: i * 0.09, fn: () => {
       const ms = bossMuzzles(), m = ms[i % ms.length];
       const vy = clamp((player.y - m.y) / Math.max(4, m.x - PLAYER_X) * 9, -4, 4);
-      const pol = Math.floor(i / 4) % 2 ? 1 - b.pol : b.pol;
-      spawnEBullet(m.x, m.y, -9 - b.tier, vy, POL[pol], { wave: 4 + b.tier, freq: 5, phase: i * 0.45, pol });
+      spawnEBullet(m.x, m.y, -9 - b.tier, vy, b.type.color, { wave: 4 + b.tier, freq: 5, phase: i * 0.45 });
       if (i % 3 === 0) Sfx.play('eshot');
     } });
     return n * 0.09 + 0.7;
@@ -1947,8 +1717,7 @@ const PATTERNS = {
     for (let i = 0; i < n; i++) b.queue.push({ t: i * 0.32, fn: () => {
       const ms = bossMuzzles(), m = ms[i % ms.length];
       const a = aimAt(m) + rand(-0.6, 0.6);
-      const pol = i % 2 ? 1 - b.pol : b.pol;
-      spawnEBullet(m.x, m.y, Math.cos(a) * 4.5, Math.sin(a) * 4.5, POL[pol], { homing: 1.7, scale: 1.7, life: 5.5, hp: 2 + b.tier, pol });
+      spawnEBullet(m.x, m.y, Math.cos(a) * 4.5, Math.sin(a) * 4.5, 0xc040ff, { homing: 1.7, scale: 1.7, life: 5.5, hp: 2 + b.tier });
       Sfx.play('eshot');
     } });
     return n * 0.32 + 0.9;
@@ -1957,11 +1726,11 @@ const PATTERNS = {
 
 const laserWarnGeo = new THREE.PlaneGeometry(1, 1);
 const laserBeamGeo = new THREE.BoxGeometry(1, 1, 1);
-function fireLaser(y, warn, pol = 0) {
+function fireLaser(y, warn) {
   y = clamp(y, WORLD_BOTTOM + 0.7, WORLD_TOP - 0.7);
-  const wm = new THREE.Mesh(laserWarnGeo, new THREE.MeshBasicMaterial({ color: POL[pol], transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const wm = new THREE.Mesh(laserWarnGeo, new THREE.MeshBasicMaterial({ color: 0xff2040, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false }));
   scene.add(wm);
-  lasers.push({ y, warn, maxWarn: warn, fire: 0.5, wm, beam: null, core: null, hw: 0.55, pol });
+  lasers.push({ y, warn, maxWarn: warn, fire: 0.5, wm, beam: null, core: null, hw: 0.55 });
   Sfx.play('charge');
   if (boss) boss.charge = warn;
 }
@@ -1978,11 +1747,11 @@ function updateLasers(dt) {
       L.wm.material.opacity = (Math.sin(time * (20 + k * 40)) > 0 ? 0.55 : 0.18) * (0.5 + k);
       if (L.warn <= 0) {
         scene.remove(L.wm); L.wm.material.dispose();
-        L.beam = new THREE.Mesh(laserBeamGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(POL[L.pol]).lerp(_cw, 0.15), transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+        L.beam = new THREE.Mesh(laserBeamGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.25, 0.4), transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
         L.core = new THREE.Mesh(laserBeamGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }));
         scene.add(L.beam); scene.add(L.core);
         Sfx.play('laser'); addShake(0.35);
-        _c1.set(POL[L.pol]);
+        _c1.set(0xff4060);
         for (let k2 = 0; k2 < 30; k2++) emit(rand(x1 + 30, x0), L.y + rand(-0.3, 0.3), 0, rand(-4, 4), rand(-5, 5), rand(-2, 2), _c1, 0.4, 0.4, 0, 2);
       }
     } else {
@@ -1990,15 +1759,7 @@ function updateLasers(dt) {
       const pulse = 1 + Math.sin(time * 60) * 0.12;
       L.beam.position.set(cx, L.y, 0); L.beam.scale.set(len, L.hw * 2 * pulse, 0.8);
       L.core.position.set(cx, L.y, 0.05); L.core.scale.set(len, L.hw * 0.7, 0.4);
-      if (state === 'playing' && Math.abs(player.y - L.y) < L.hw + r * 0.85) {
-        if (L.pol === player.pol) {
-          gainEnergy(45 * dt);
-          player.polFlash = 1;
-          Sfx.play('absorb');
-          _c1.set(POL[L.pol]);
-          emit(PLAYER_X + rand(0.5, 2), L.y + rand(-0.4, 0.4), 0, -6, (player.y - L.y) * 2, 0, _c1, 0.35, 0.25, 0, 2);
-        } else hitPlayer();
-      }
+      if (state === 'playing' && Math.abs(player.y - L.y) < L.hw + r * 0.85) hitPlayer();
       if (L.fire <= 0) { removeLaser(i); }
     }
   }
@@ -2011,14 +1772,14 @@ function removeLaser(i) {
 }
 
 const minionGeo = new THREE.TetrahedronGeometry(0.55);
-function spawnMinion(x, y, pol = 0) {
-  const col = POL[pol];
+function spawnMinion(x, y) {
+  const col = boss ? boss.type.color : 0xff2bd6;
   const mat = new THREE.MeshStandardMaterial({ color: 0x220018, emissive: col, emissiveIntensity: 1.1, flatShading: true });
   const mesh = new THREE.Mesh(minionGeo, mat);
   mesh.position.set(x, y, 0);
   scene.add(mesh);
   const tier = boss ? boss.tier : 0;
-  minions.push({ mesh, mat, x, y, baseY: clamp(y, WORLD_BOTTOM + 1.5, WORLD_TOP - 1.5), t: rand(0, 6), amp: rand(1, 2.4), vx: -rand(5.5, 7.5), hp: 2 + tier * 1.5, flash: 0, dead: false, pol });
+  minions.push({ mesh, mat, x, y, baseY: clamp(y, WORLD_BOTTOM + 1.5, WORLD_TOP - 1.5), t: rand(0, 6), amp: rand(1, 2.4), vx: -rand(5.5, 7.5), hp: 2 + tier * 1.5, flash: 0, dead: false });
 }
 function damageMinion(m, dmg) {
   if (m.dead) return;
@@ -2026,8 +1787,7 @@ function damageMinion(m, dmg) {
   if (m.hp <= 0) {
     m.dead = true;
     explode(m.x, m.y, m.mat.emissive.getHex(), 0.8);
-    onKill(3, m.x, m.y, 'pink', m.pol);
-    echo(m.x, m.y, m.pol);
+    onKill(3, m.x, m.y, 'pink');
     kills.enemies++;
     if (Math.random() < 0.5) spawnGems(m.x, m.y, 1);
     Sfx.play('enemy');
@@ -2117,7 +1877,6 @@ function updateBoss(dt) {
   for (const m of b.flashMats) m.emissiveIntensity = m.userData.base + b.flash * 2.2 + (b.p2 ? Math.sin(time * 10) * 0.15 + 0.2 : 0);
   if (b.ex.pupil) { const py = clamp((player.y - b.y) * 0.1, -0.4, 0.4); b.ex.pupil.position.y = py; b.ex.eye.position.y = py * 0.4; }
   if (b.ex.heads) for (const hd of b.ex.heads) { hd.h.position.y = hd.by + Math.sin(b.t * 2.2 + hd.ph) * 0.35; hd.eye.position.y = hd.h.position.y; hd.h.rotation.y += dt * 2; }
-  if (b.ex.polRing) { b.ringPulse = Math.max(0, b.ringPulse - dt * 3); b.ex.polRing.scale.setScalar(1 + b.ringPulse * 0.3); b.ex.polRing.rotation.z += dt; }
   if (b.ex.slit) { b.charge = Math.max(0, b.charge - dt); b.ex.slit.scale.set(1 + b.charge * 3, 1, 1); }
   if (b.ex.tips) for (const tp of b.ex.tips) tp.scale.setScalar(1 + Math.sin(time * 12) * 0.15);
 
@@ -2136,9 +1895,6 @@ function updateBoss(dt) {
       const list = b.p2 ? b.type.p2 : b.type.patterns;
       const name = list[b.patternIdx % list.length];
       b.patternIdx++;
-      if (Math.random() < 0.6) b.pol = 1 - b.pol;
-      b.ex.polRing.material.color.set(POL[b.pol]);
-      b.ringPulse = 1;
       b.patternTimer = PATTERNS[name](b) + (b.p2 ? 0.45 : 0.9) - Math.min(b.tier * 0.15, 0.4);
     }
     if (state === 'playing' && bossHitTest(PLAYER_X, player.y, playerRadius())) hitPlayer();
@@ -2200,8 +1956,6 @@ function updatePlayer(dt) {
   }
   if (player.invuln > 0) player.invuln -= dt;
   if (player.safe > 0) player.safe -= dt;
-  if (player.polCd > 0) player.polCd -= dt;
-  if (player.novaCd > 0) player.novaCd -= dt;
 
   player.fireTimer -= dt;
   if (player.fireTimer <= 0) { fire(); player.fireTimer += 1 / stats.fireRate; if (player.fireTimer < 0) player.fireTimer = 0; }
@@ -2253,8 +2007,7 @@ function damageEnemy(o, e, dmg) {
     const wy = o.gy + e.ly;
     explode(o.x, wy, e.color, 1.5, 0xffffff);
     kills.enemies++;
-    onKill(5, o.x, wy, 'pink', e.pol);
-    echo(o.x, wy, e.pol);
+    onKill(5, o.x, wy, 'pink');
     spawnGems(o.x, wy, e.shooter ? 4 : 3);
     Sfx.play('enemy');
   } else Sfx.play('hit');
@@ -2292,12 +2045,6 @@ function updateObstacles(dt) {
       const s = 1 + b.flash * 0.12;
       b.mesh.scale.set(1.5 * s, b.sy * s, 1.5 * s);
     }
-    for (const g of o.gates) {
-      g.mat.uniforms.uTime.value = time;
-      g.flash = Math.max(0, g.flash - dt * 4);
-      g.mat.uniforms.uFlash.value = g.flash;
-    }
-    if (o.gates.length && o.x < viewRight - 3 && state === 'playing') tip('gate');
     for (const e of o.enemies) {
       if (e.dead) continue;
       e.t += dt * e.speed;
@@ -2315,8 +2062,7 @@ function updateObstacles(dt) {
           const ex = o.x - 0.6, ey = o.gy + e.ly;
           const dx = PLAYER_X - ex, dy = player.y - ey, len = Math.hypot(dx, dy) || 1;
           const sp = 9 + Math.min(passedCount * 0.06, 4);
-          spawnEBullet(ex, ey, dx / len * sp, dy / len * sp, POL[e.pol], { pol: e.pol });
-          tip('pol');
+          spawnEBullet(ex, ey, dx / len * sp, dy / len * sp, 0xff4030);
           Sfx.play('eshot');
         }
       }
@@ -2326,15 +2072,6 @@ function updateObstacles(dt) {
       const topEdge = o.gy + o.gap / 2, botEdge = o.gy - o.gap / 2;
       if (Math.abs(o.x - PLAYER_X) < PILLAR_W / 2 + 0.25)
         o.minClear = Math.min(o.minClear, topEdge - (player.y + r), (player.y - r) - botEdge);
-      for (const g of o.gates) {
-        if (!sphereBox(PLAYER_X, player.y, r * 0.8, o.x, o.gy + (g.y0 + g.y1) / 2, 0.55, (g.y1 - g.y0) / 2)) continue;
-        if (g.pol === player.pol) {
-          if (!g.tuned) { g.tuned = true; g.flash = 0.6; gainEnergy(10); addScore(5); floatText(PLAYER_X + 0.5, player.y + 1.6, 'SINTONIA +5', 'blue'); Sfx.play('tune'); }
-        } else if (player.invuln <= 0 && player.safe <= 0) {
-          g.flash = 1;
-          if (hitPlayer() === 'dead') return;
-        }
-      }
       if (player.invuln <= 0 && player.safe <= 0) {
         const hitPillar =
           sphereBox(PLAYER_X, player.y, r, o.x, topEdge + PILLAR_H / 2, PILLAR_W / 2, PILLAR_H / 2) ||
@@ -2376,6 +2113,7 @@ function updateObstacles(dt) {
         addScore(5);
         floatText(PLAYER_X + 0.5, player.y + 2, 'QUASE! +5', 'gold');
         Sfx.play('near');
+        run.combo++; run.comboTimer = 2.6;
       }
       if (stats.regen && passedCount % 10 === 0 && stats.shield < 5) {
         stats.shield++;
@@ -2423,24 +2161,17 @@ function updateBullets(dt) {
   for (let i = bullets.length - 1; i >= 0; i--) {
     const b = bullets[i];
     b.life -= dt;
-    if (stats.homing || b.laser) {
+    if (stats.homing) {
       const t = findHomingTarget(b.x, b.y);
       if (t) {
         const cur = Math.atan2(b.vy, b.vx);
-        const lim = b.laser ? 1.5 : 1.1;
-        const want = clamp(Math.atan2(t.y - b.y, t.x - b.x), -lim, lim);
-        const maxTurn = (b.laser ? 6 : 3.2 * stats.homing) * dt;
+        const want = clamp(Math.atan2(t.y - b.y, t.x - b.x), -1.1, 1.1);
+        const maxTurn = 3.2 * stats.homing * dt;
         const na = cur + clamp(want - cur, -maxTurn, maxTurn);
         const sp = Math.hypot(b.vx, b.vy);
         b.vx = Math.cos(na) * sp; b.vy = Math.sin(na) * sp;
         b.mesh.rotation.z = na;
       }
-    }
-    if (b.laser) {
-      const k = 1 + dt * 1.2; b.vx *= k; b.vy *= k;
-      b.mesh.rotation.z = Math.atan2(b.vy, b.vx);
-      _c1.set(POL[b.pol]);
-      emit(b.x, b.y, 0, -b.vx * 0.1, -b.vy * 0.1, 0, _c1, 0.55, 0.3, 0, 2);
     }
     b.x += b.vx * dt; b.y += b.vy * dt;
     b.mesh.position.set(b.x, b.y, 0);
@@ -2480,7 +2211,7 @@ function updateBullets(dt) {
         if (e.dead || b.hit.has(e)) continue;
         if ((o.x - b.x) ** 2 + (o.gy + e.ly - b.y) ** 2 < 0.72) {
           b.hit.add(e);
-          damageEnemy(o, e, rollCrit(b.dmg * polMul(b.pol, e.pol), b.x, b.y));
+          damageEnemy(o, e, rollCrit(b.dmg, b.x, b.y));
           removed = afterHit(b, i, b.x, b.y, e);
           break;
         }
@@ -2492,7 +2223,7 @@ function updateBullets(dt) {
       if (m.dead || b.hit.has(m)) continue;
       if ((m.x - b.x) ** 2 + (m.y - b.y) ** 2 < 0.5) {
         b.hit.add(m);
-        damageMinion(m, rollCrit(b.dmg * polMul(b.pol, m.pol), b.x, b.y));
+        damageMinion(m, rollCrit(b.dmg, b.x, b.y));
         removed = afterHit(b, i, b.x, b.y, m);
         break;
       }
@@ -2500,7 +2231,7 @@ function updateBullets(dt) {
     if (removed) continue;
     if (boss && !b.hit.has(boss) && boss.state !== 'dying' && bossHitTest(b.x, b.y, 0.16)) {
       b.hit.add(boss);
-      if (boss.state === 'fight') { damageBoss(rollCrit(b.dmg * polMul(b.pol, boss.pol), b.x, b.y), b.x, b.y); afterHit(b, i, b.x, b.y, boss); }
+      if (boss.state === 'fight') { damageBoss(rollCrit(b.dmg, b.x, b.y), b.x, b.y); afterHit(b, i, b.x, b.y, boss); }
       else { sparks(b.x, b.y, 0xffffff, 3); removeBullet(i); }
     }
   }
@@ -2523,18 +2254,11 @@ function updateEBullets(dt) {
     b.mesh.scale.setScalar(b.sc * (1 + Math.sin(time * 20 + i) * 0.15));
     if (Math.random() < 0.5) { _c1.set(b.col); emit(b.x, b.y, 0, 0, 0, 0, _c1, 0.35 * b.sc, 0.25, 0, 1); }
     if (b.life <= 0 || b.x < -24 || b.x > 36 || b.y < WORLD_BOTTOM - 1 || b.y > WORLD_TOP + 3) { removeEBullet(i); continue; }
-    if (state === 'playing') {
-      const d2 = (b.x - PLAYER_X) ** 2 + (b.y - player.y) ** 2;
-      if (b.pol === player.pol) {
-        if (d2 < (r * stats.absorbR + b.r) ** 2) { absorbBullet(b); removeEBullet(i); }
-        continue;
-      }
-      if (d2 < (r + b.r * 0.9) ** 2) {
-        if (player.invuln > 0 || player.safe > 0) continue;
-        sparks(b.x, b.y, b.col, 12);
-        removeEBullet(i);
-        if (hitPlayer() === 'dead') return;
-      }
+    if (state === 'playing' && (b.x - PLAYER_X) ** 2 + (b.y - player.y) ** 2 < (r + b.r * 0.9) ** 2) {
+      if (player.invuln > 0 || player.safe > 0) continue;
+      sparks(b.x, b.y, b.col, 12);
+      removeEBullet(i);
+      if (hitPlayer() === 'dead') return;
     }
   }
 }
@@ -2589,9 +2313,6 @@ function updatePlayerVisual(dt) {
     }
   }
   playerLight.intensity = 40 + Math.sin(time * 10) * 6;
-  player.polFlash = Math.max(0, player.polFlash - dt * 4);
-  polAuraMat.uniforms.uTime.value = time;
-  polAuraMat.uniforms.uOpacity.value = 0.5 + player.polFlash * 0.9;
 }
 
 function updateCamera(dt) {
@@ -2621,6 +2342,7 @@ function simStep(dt) {
     updateEBullets(dt);
     updateGems(dt);
   }
+  if (run && run.comboTimer > 0) { run.comboTimer -= dt; if (run.comboTimer <= 0) run.combo = 0; }
   if (state === 'playing' && phase === 'bossWarn') { phaseTimer -= dt; if (phaseTimer <= 0) startBoss(); }
   if (state === 'playing' && phase === 'bossDead') { phaseTimer -= dt; if (phaseTimer <= 0) openUpgradeMenu(true); }
   updateFX(dt);
@@ -2637,7 +2359,6 @@ function frame() {
     if (timeRamp > 0) { ts = 1 - timeRamp * 0.85; timeRamp = Math.max(0, timeRamp - raw * 1.3); }
     if (slowMo > 0) { ts *= 0.35; slowMo -= raw; }
     simStep(raw * ts);
-    if (tipTimer > 0) { tipTimer -= raw; if (tipTimer <= 0) ui.tip.classList.add('off'); }
     if (hintTimer > 0) { hintTimer -= raw; if (hintTimer <= 0 || flaps >= 3) { ui.hint.classList.add('off'); hintTimer = 0; } }
     if (state === 'playing') updateHUD();
   } else if (state === 'dying') {
@@ -2731,7 +2452,6 @@ function renderHangar() {
   }
 }
 function goMenuLook() {
-  player.pol = 0;
   stats = baseStats(); shipById(save.ship).mod(stats);
   stats.shield = 0; stats.revive = 0; stats.drones = 0;
   applyShipLook();
@@ -2747,12 +2467,7 @@ function primaryAction() {
   else if (state === 'menu' && !hangarOpen) startGame();
   else if (state === 'dead' && performance.now() - deadAt > 700) startGame();
 }
-renderer.domElement.addEventListener('pointerdown', e => { e.preventDefault(); if (e.button === 2) { Sfx.init(); switchPolarity(); return; } primaryAction(); });
-renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
-for (const [id, fn] of [['btnPol', switchPolarity], ['btnRelease', releaseEnergy]]) {
-  $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); Sfx.init(); fn(); });
-  $(id).addEventListener('contextmenu', e => e.preventDefault());
-}
+renderer.domElement.addEventListener('pointerdown', e => { e.preventDefault(); primaryAction(); });
 
 window.addEventListener('keydown', e => {
   const k = e.code;
@@ -2770,8 +2485,6 @@ window.addEventListener('keydown', e => {
     else if (state === 'playing' || state === 'paused') togglePause();
   }
   else if (k === 'KeyH') { if ((state === 'menu' && !hangarOpen) || state === 'dead') openHangar(); }
-  else if (k === 'ShiftLeft' || k === 'ShiftRight' || k === 'KeyX' || k === 'KeyJ') switchPolarity();
-  else if (k === 'KeyE' || k === 'KeyK') releaseEnergy();
   else if (k === 'KeyM') toggleSound();
   else if (k === 'KeyN') toggleMusic();
   else if (state === 'upgrade' && k === 'KeyQ') rerollCards();
@@ -2857,7 +2570,7 @@ if (/[?&]debug/.test(location.search)) {
     get boss() { return boss; }, get run() { return run; }, save, stats: () => stats, player, obstacles,
     forceUpgrade: () => { passedCount = Math.ceil((passedCount + 1) / UPGRADE_EVERY) * UPGRADE_EVERY; openUpgradeMenu(); },
     forceBoss: () => { for (const o of obstacles) disposeObstacle(o); obstacles.length = 0; passedCount = nextBossAt; spawnIndex = nextBossAt; phase = 'bossWarn'; phaseTimer = 0.2; Music.setIntensity(2); },
-    damageBoss: n => damageBoss(n, boss.x, boss.y), chooseUpgrade, switchPolarity, releaseEnergy
+    damageBoss: n => damageBoss(n, boss.x, boss.y), chooseUpgrade
   };
 }
 </script>
